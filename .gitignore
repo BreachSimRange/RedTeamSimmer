@@ -1,6 +1,8 @@
 # --- Local database (contains admin hash, agent & operation records) ---
 *.sqlite3
 *.sqlite
+*.sqlite3-wal
+*.sqlite3-shm
 server/data/
 server/data_store.sqlite3
 
@@ -18,6 +20,7 @@ __pycache__/
 .env.*
 *.pem
 *.key
+server/.flask_secret_key
 
 # --- Runtime data: uploads & agent file drops ---
 uploads/
@@ -31,6 +34,15 @@ server/atomic/
 agent/agent
 agent/agent.exe
 *.exe
+
+# --- Agent runtime artifacts (created when an agent runs) ---
+agent/atomics/
+agent/agent_config.json
+agent/linux/atomics/
+agent/linux/agent_config.json
+agent/linux/dist/
+agent/linux/build/
+agent/linux/*.spec
 
 # --- Editor / OS ---
 .DS_Store

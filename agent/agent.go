@@ -18,7 +18,6 @@ import (
 	"runtime"
 	"strings"
 	"sync"
-	"syscall"
 	"time"
 
 	"gopkg.in/yaml.v3"
@@ -150,6 +149,10 @@ func main() {
 	
 	// Ensure Invoke-AtomicRedTeam module is available
 	ensureInvokeAtomicModule()
+
+	// Startup banner has been printed; hide the console window so the agent
+	// keeps running in the background (no-op if there is no console).
+	hideConsoleWindow()
 
 	go pollForTasks()
 	go pollForFileDropConfirmations()
@@ -1195,15 +1198,19 @@ result = strings.ReplaceAll(result, "${PathToAtomicsFolder}", atomicsPath)
 result = strings.ReplaceAll(result, "$PathToAtomicsFolder", atomicsPath)
 result = strings.ReplaceAll(result, "PathToAtomicsFolder", atomicsPath)
 
-	// Replace other input arguments
+	// Replace input arguments. Atomic Red Team only ever references inputs as
+	// #{argname} - never as $argname. Substituting the $-forms would clobber
+	// shell variables that legitimately share an input's name - e.g. a prereq
+	// that runs `$mimikatz_path = cmd /c echo #{mimikatz_path}` and then tests
+	// `$mimikatz_path`. Only the #{...} form is substituted.
 	for key, value := range args {
 		result = strings.ReplaceAll(result, fmt.Sprintf("#{%s}", key), value)
-		result = strings.ReplaceAll(result, fmt.Sprintf("$%s", key), value)
-		result = strings.ReplaceAll(result, fmt.Sprintf("${%s}", key), value)
 	}
 
-	// Expand environment variables
-	result = os.ExpandEnv(result)
+	// Do NOT run os.ExpandEnv here. These are PowerShell/cmd commands full of
+	// $-prefixed shell variables ($path, $wd, $installPath, ...); Go env
+	// expansion would rewrite them to environment values (or empty strings),
+	// producing broken scripts. The target shell expands its own variables.
 
 	// Normalize Windows paths containing ..
 	if strings.Contains(result, "..") && runtime.GOOS == "windows" {
@@ -1283,7 +1290,7 @@ try {
     exit 1
 }
 `, cleanedCommand)
-    cmd = exec.Command("powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-WindowStyle", "Hidden", "-Command", wrappedCmd)
+    cmd = exec.Command(powershellBin(), "-NoProfile", "-ExecutionPolicy", "Bypass", "-WindowStyle", "Hidden", "-Command", wrappedCmd)
 
 	case "powershell_core", "pwsh":
 		wrappedCmd := fmt.Sprintf(`
@@ -1296,14 +1303,12 @@ try {
     exit 1
 }
 `, command)
-		cmd = exec.Command("pwsh.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-WindowStyle", "Hidden", "-Command", wrappedCmd)
+		cmd = exec.Command(pwshBin(), "-NoProfile", "-ExecutionPolicy", "Bypass", "-WindowStyle", "Hidden", "-Command", wrappedCmd)
 
 	case "command_prompt", "cmd":
 		cmd = exec.Command("cmd.exe", "/C", command)
-		// Hide the window on Windows
-		if runtime.GOOS == "windows" {
-			cmd.SysProcAttr = &syscall.SysProcAttr{HideWindow: true}
-		}
+		// Hide the console window on Windows (no-op on other platforms).
+		hideWindow(cmd)
 
 	case "bash":
 		cmd = exec.Command("bash", "-c", command)
@@ -2057,7 +2062,7 @@ Write-Host "Atomics Path: $atomicsPath"
 Write-Host "========================================================"
 Write-Host ""
 
-$yamlPath = Join-Path $atomicsPath "$technique\$technique.yaml"
+$yamlPath = Join-Path (Join-Path $atomicsPath $technique) "$technique.yaml"
 if (-not (Test-Path $yamlPath)) {
     Write-Host "[ERROR] YAML not found: $yamlPath"
     exit 1
@@ -2185,6 +2190,12 @@ function Execute-Command {
             if ($stderr) { Write-Host "[STDERR] $stderr" }
             Write-Host "[Exit Code: $($p.ExitCode)]"
         }
+        elseif ($executor -eq "sh" -or $executor -eq "bash") {
+            $shbin = $executor
+            $output = & $shbin -c $command 2>&1
+            foreach ($line in $output) { Write-Host $line }
+            Write-Host "[Exit Code: $LASTEXITCODE]"
+        }
         else {
             $output = Invoke-Expression $command 2>&1
             foreach ($line in $output) {
@@ -2244,6 +2255,10 @@ if ($test.executor.cleanup_command) {
             if ($stdout) { Write-Host $stdout }
             if ($stderr) { Write-Host "[STDERR] $stderr" }
             Write-Host "[Exit Code: $($p.ExitCode)]"
+        } elseif ($test.executor.name -eq "sh" -or $test.executor.name -eq "bash") {
+            $shbin = $test.executor.name
+            $cleanupOutput = & $shbin -c $cleanupCmd 2>&1
+            if ($cleanupOutput) { $cleanupOutput | ForEach-Object { Write-Host $_ } }
         } else {
             $cleanupOutput = Invoke-Expression $cleanupCmd 2>&1
             if ($cleanupOutput) {
@@ -2516,6 +2531,23 @@ func sendLiveLogWithType(taskID, line string, agentComment bool, outputType stri
 }
 
 // FIX: runCommandDetailed with improved real-time streaming and larger buffers
+// powershellBin returns the Windows PowerShell executable on Windows and
+// PowerShell Core (pwsh) on Linux/macOS, where Windows PowerShell is absent.
+func powershellBin() string {
+	if runtime.GOOS == "windows" {
+		return "powershell.exe"
+	}
+	return "pwsh"
+}
+
+// pwshBin returns the PowerShell Core executable for the current OS.
+func pwshBin() string {
+	if runtime.GOOS == "windows" {
+		return "pwsh.exe"
+	}
+	return "pwsh"
+}
+
 func runCommandDetailed(command string, executor string, taskID string) CommandOutput {
 	startTime := time.Now()
 	cmdOutput := CommandOutput{
@@ -2529,9 +2561,9 @@ func runCommandDetailed(command string, executor string, taskID string) CommandO
 
 	switch strings.ToLower(executor) {
 	case "powershell":
-		cmd = exec.Command("powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", command)
+		cmd = exec.Command(powershellBin(), "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", command)
 	case "powershell_core", "pwsh":
-		cmd = exec.Command("pwsh.exe", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", command)
+		cmd = exec.Command(pwshBin(), "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", command)
 	case "command_prompt", "cmd":
 		cmd = exec.Command("cmd.exe", "/C", command)
 	case "bash":
@@ -2972,9 +3004,11 @@ func isElevated() bool {
 }
 func replaceVariables(command string, args map[string]string) string {
     result := command
+    // Atomic Red Team references inputs only as #{argname}, never as $argname.
+    // Replacing the $-form would clobber shell variables (PowerShell/bash) that
+    // share an input's name, breaking the command. Only #{...} is substituted.
     for key, value := range args {
         result = strings.ReplaceAll(result, fmt.Sprintf("#{%s}", key), value)
-        result = strings.ReplaceAll(result, fmt.Sprintf("$%s", key), value)
     }
     
     // FIX: Also replace bare PathToAtomicsFolder

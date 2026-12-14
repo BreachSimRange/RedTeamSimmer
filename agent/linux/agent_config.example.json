@@ -1,0 +1,7 @@
+{
+  "server_url": "http://YOUR_SERVER_IP:5000",
+  "token": "ChangeThisAdminToken!",
+  "agent_id": "",
+  "poll_interval": 7,
+  "filedrop_poll": 5
+}

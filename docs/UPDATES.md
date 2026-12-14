@@ -1,5 +1,84 @@
 # RedTeamSimmer Updates
 
+## Concurrency & Reliability Hardening - 2026-12-06
+
+Backend changes so the server holds up when several operators use the UI at the same time (alongside agents polling in the background).
+
+### SQLite concurrency (WAL)
+
+Every database connection now enables WAL mode and a busy timeout, set in `get_db()` (`server/app.py`):
+
+| PRAGMA | Value | Why |
+|--------|-------|-----|
+| `journal_mode` | `WAL` | Readers and writers no longer block each other, so concurrent UI reads proceed while a write is in flight |
+| `busy_timeout` | `15000` (15s) | A writer waiting on the lock waits instead of failing immediately with `database is locked` |
+| `synchronous` | `NORMAL` | Standard, durable pairing with WAL |
+
+WAL is a persistent database property; the `-wal` / `-shm` sidecar files are created automatically and are git-ignored.
+
+### Stable session secret key
+
+The Flask secret key is now resolved by `_load_or_create_secret_key()`:
+
+1. `FLASK_SECRET_KEY` environment variable, if set
+2. otherwise a key persisted to `server/.flask_secret_key` (created with `0600` permissions, git-ignored)
+3. otherwise an ephemeral per-process key (read-only filesystem fallback)
+
+Previously the key was regenerated on every restart, which logged all users out. A stable key keeps sessions valid across restarts and is required if the app is ever run under multiple worker processes.
+
+### Notes
+
+- The bundled Flask server (`app.run(threaded=True)`) serves concurrent requests in separate threads and is suitable for small teams / lab use. For heavier production use, run behind a WSGI server (gunicorn / waitress) with `FLASK_SECRET_KEY` set.
+- The in-memory catalog caches (`_atomic_yaml_cache`, `_tactics_cache`) are read-mostly and safe under the GIL.
+
+---
+
+## v1.1.0 - Linux & macOS Support - 2026-12-02
+
+RedTeamSimmer now runs atomic tests on **Linux and macOS targets**, not just Windows. This spans a new agent, a platform-aware technique catalog, and platform-aware emulation plans.
+
+### New Linux / macOS agent (Python)
+
+A second agent ships alongside the Windows Go agent. It speaks the same server protocol (`/api/register`, `/api/poll`, `/api/report`, `/api/agent/confirm_file`), so it appears in the web UI like any other agent.
+
+| | Windows agent | Linux / macOS agent |
+|---|---|---|
+| Location | `agent/` | `agent/linux/` |
+| Language | Go (compiled binary) | Python 3.7+ |
+| Engine | Invoke-AtomicRedTeam via PowerShell | parses atomic YAML, runs `sh`/`bash` with `subprocess` |
+| Dependencies | none (static binary) | PyYAML only |
+| PowerShell | required (`pwsh` on non-Windows) | **not required** |
+
+| File | Change |
+|------|--------|
+| `agent/linux/rts_agent.py` | New pure-Python agent: register/poll loop, filedrop handling with zip-slip guard, atomic YAML parsing, `sh`/`bash` executor via `subprocess` (600s timeout, streamed output), prerequisite handling, live-log + result reporting |
+| `agent/linux/requirements.txt` | `PyYAML>=6.0` (only dependency) |
+| `agent/linux/agent_config.example.json` | Sample config (`server_url`, `token`, `agent_id`, poll intervals) |
+| `agent/linux/README.md` | Two-agent split, configuration, run, PyInstaller build, limitations |
+
+Only `sh`/`bash` executors run; `manual`, `command_prompt`, and `powershell` tests on a Linux target are skipped. Run as root (or `sudo`) for tests whose `elevation_required` is true.
+
+### Platform-aware technique catalog
+
+The technique catalog and execution now target a selected platform (Windows / Linux / macOS), read from the matching Atomic Red Team index (`{platform}-index.md`).
+
+| File | Change |
+|------|--------|
+| `server/app.py` | Catalog parameterized by platform (`normalize_platform`, `platform_index_md/yaml`, `get_tactics(platform)`, per-platform cache); `/api/techniques` takes `?platform=` and reports `available_platforms` |
+| `server/app.py` | **Bug fix:** the v19 Defense-Evasion split was over-applying `tactic_for_technique()` to every section, which collapsed multi-tactic techniques (e.g. Valid Accounts) into Stealth and stripped them from Initial Access / Persistence / Privilege Escalation. The override now only re-homes techniques the markdown placed in a Defense-Evasion/Stealth/Defense-Impairment section, restoring ATT&CK's multi-tactic placement |
+| `server/static/ui.html` | **Target Platform** selector on the Execute page; agent tables show an OS column + icon (Windows/Linux/macOS); platform sent with every execute request |
+| `agent/agent.go`, `agent/platform_windows.go`, `agent/platform_other.go` | Windows agent gained `sh`/`bash` executor handling and build-tagged helpers so it cross-compiles for non-Windows |
+
+### Platform-aware emulation plans
+
+Built-in APT emulation plans can now target Windows **or** Linux agents and run only the tests applicable to the chosen platform.
+
+| File | Change |
+|------|--------|
+| `server/app.py` | `resolve_emulation_plan_test(test, platform)` and `/api/emulation_plans/<id>/execute` accept a `platform`, validate selected agents' OS matches it, and resolve only platform-applicable tests |
+| `server/static/ui.html` | **Target Platform** selector on the emulation detail page filters the test list and agent list by OS |
+| `server/emulation_plans/*.json` | Every test entry tagged with `platforms`; Linux tests added for groups with documented Linux operations (APT41, Lazarus Group, APT28, Wizard Spider), mapping their documented techniques to Linux-supported atomic tests. APT3 and FIN7 remain Windows-only (no significant Linux tradecraft documented) |
+
 ## Security Hardening - 2026-09-30
 
 Fixed the critical and high-severity issues found in a security review of the server, agent, and web UI. The review covered injection, authentication, file handling, and cross-site scripting.

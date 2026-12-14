@@ -34,19 +34,71 @@ from mitre import (
 # CONFIG
 # ========================
 
+def _load_or_create_secret_key():
+    """Return a stable Flask secret key so sessions survive restarts.
+
+    Priority: FLASK_SECRET_KEY env var -> persisted key file next to this
+    module -> ephemeral per-process key (last resort). A stable key keeps
+    logged-in users logged in across restarts and is required if the app is
+    ever run under multiple worker processes.
+    """
+    env_key = os.environ.get("FLASK_SECRET_KEY")
+    if env_key:
+        return env_key
+    key_file = Path(__file__).resolve().parent / ".flask_secret_key"
+    try:
+        if key_file.exists():
+            existing = key_file.read_text().strip()
+            if existing:
+                return existing
+        new_key = secrets.token_hex(32)
+        key_file.write_text(new_key)
+        try:
+            os.chmod(key_file, 0o600)
+        except OSError:
+            pass
+        return new_key
+    except OSError:
+        # Read-only filesystem etc. - fall back to an ephemeral key so the
+        # app still starts (sessions just won't persist across restarts).
+        return secrets.token_hex(32)
+
 CONFIG = {
     "ADMIN_TOKEN": os.environ.get("ATOMICC2_ADMIN_TOKEN", "ChangeThisAdminToken!"),
     "ATOMIC_ROOT": str(Path(__file__).resolve().parent / "atomic" / "atomics"),
     "DB_FILE": os.environ.get("DB_FILE", str(Path(__file__).resolve().parent / "data_store.sqlite3")),
     "UPLOAD_DIR": str(Path(__file__).resolve().parent / "uploads"),
     "HOST": "0.0.0.0",
-    "PORT": 5000,
-    "SECRET_KEY": os.environ.get("FLASK_SECRET_KEY", secrets.token_hex(32)),
+    "PORT": int(os.environ.get("PORT", "5000")),
+    "SECRET_KEY": _load_or_create_secret_key(),
     "SESSION_TIMEOUT_MINUTES": 60,
 }
 
-INDEX_YAML_WINDOWS = Path(CONFIG["ATOMIC_ROOT"]) / "Indexes" / "windows-index.yaml"
-INDEX_MD_WINDOWS = Path(CONFIG["ATOMIC_ROOT"]) / "Indexes" / "Indexes-Markdown" / "windows-index.md"
+INDEXES_DIR = Path(CONFIG["ATOMIC_ROOT"]) / "Indexes"
+INDEXES_MD_DIR = INDEXES_DIR / "Indexes-Markdown"
+
+# Platforms RedTeamSimmer can load atomic tests for. Atomic Red Team ships a
+# per-platform index (windows-index / linux-index / macos-index).
+SUPPORTED_PLATFORMS = ("windows", "linux", "macos")
+
+def normalize_platform(platform):
+    p = (platform or "windows").strip().lower()
+    aliases = {
+        "win": "windows", "windows": "windows",
+        "linux": "linux", "lin": "linux",
+        "macos": "macos", "mac": "macos", "osx": "macos", "darwin": "macos",
+    }
+    return aliases.get(p, "windows")
+
+def platform_index_yaml(platform):
+    return INDEXES_DIR / f"{normalize_platform(platform)}-index.yaml"
+
+def platform_index_md(platform):
+    return INDEXES_MD_DIR / f"{normalize_platform(platform)}-index.md"
+
+# Backwards-compatible aliases (Windows was the only platform originally).
+INDEX_YAML_WINDOWS = platform_index_yaml("windows")
+INDEX_MD_WINDOWS = platform_index_md("windows")
 
 DETECTION_DIR = Path(__file__).resolve().parent / "detection"
 ATTACK_RULE_MAP_FILE = DETECTION_DIR / "attack_rule_map.json"
@@ -82,8 +134,19 @@ app.config['PERMANENT_SESSION_LIFETIME'] = datetime.timedelta(minutes=CONFIG["SE
 
 def get_db():
     if 'db' not in g:
-        g.db = sqlite3.connect(CONFIG["DB_FILE"], check_same_thread=False)
+        g.db = sqlite3.connect(CONFIG["DB_FILE"], check_same_thread=False, timeout=15)
         g.db.row_factory = sqlite3.Row
+        # Concurrency hardening for multiple simultaneous users + agent polling:
+        #   WAL           -> readers and writers no longer block each other
+        #   busy_timeout  -> a blocked writer waits (up to 15s) instead of
+        #                    failing immediately with "database is locked"
+        #   synchronous=NORMAL -> standard, durable pairing with WAL
+        try:
+            g.db.execute("PRAGMA journal_mode=WAL")
+            g.db.execute("PRAGMA busy_timeout=15000")
+            g.db.execute("PRAGMA synchronous=NORMAL")
+        except sqlite3.Error:
+            pass
     return g.db
 
 @app.teardown_appcontext
@@ -471,13 +534,17 @@ def agent_confirmed(agent_id, task_id):
                      (agent_id, task_id)).fetchone()
     return bool(row and row["confirmed"] == 1)
 
-def get_agent_status_list(agents, offline_minutes=10):
+def get_agent_status_list(agents, offline_seconds=45):
+    # Agents poll every ~7s (PollInterval in the agent), so a short window
+    # keeps the dashboard honest: an agent that stops reporting is marked
+    # offline within ~45s (about six missed polls) instead of lingering as
+    # "online" for minutes.
     now = datetime.datetime.utcnow()
     for ag in agents:
         try:
             last_seen = datetime.datetime.fromisoformat(ag["last_seen"])
             delta = now - last_seen
-            ag["status"] = "online" if delta.total_seconds() < offline_minutes * 60 else "offline"
+            ag["status"] = "online" if delta.total_seconds() < offline_seconds else "offline"
         except Exception:
             ag["status"] = "unknown"
     return agents
@@ -731,7 +798,53 @@ def parse_invoke_atomic_command(command_str):
     return tid, nums
 
 
-def resolve_emulation_plan_test(plan_test):
+def emulation_entry_platforms(entry):
+    """Platforms an emulation-plan AtomicTests entry applies to (lowercased).
+
+    Entries carry an explicit ``platforms`` list (e.g. ["windows"] / ["linux"]).
+    Legacy entries without the field are treated as Windows for backward
+    compatibility.
+    """
+    pl = entry.get("platforms")
+    if pl:
+        return [str(p).strip().lower() for p in pl if str(p).strip()]
+    return ["windows"]
+
+
+def agent_reported_os(agent_record):
+    """Best-effort OS string an agent reported at registration (lowercased)."""
+    info = agent_record.get("info")
+    if isinstance(info, str):
+        try:
+            info = json.loads(info or "{}")
+        except Exception:
+            info = {}
+    if not isinstance(info, dict):
+        info = {}
+    return (info.get("os") or agent_record.get("os") or "").strip().lower()
+
+
+def agent_os_matches(agent_record, platform):
+    """True if the agent's reported OS is consistent with the target platform.
+
+    Unknown/blank OS is allowed (returns True) - we can't contradict it, and the
+    operator picked the platform deliberately. A known, clearly-different OS is
+    rejected so Linux tests never land on a Windows agent or vice versa.
+    """
+    aos = agent_reported_os(agent_record)
+    if not aos:
+        return True
+    platform = normalize_platform(platform)
+    if platform == "windows":
+        return "win" in aos
+    if platform == "linux":
+        return "lin" in aos
+    if platform == "macos":
+        return ("mac" in aos) or ("darwin" in aos) or ("osx" in aos)
+    return True
+
+
+def resolve_emulation_plan_test(plan_test, platform="windows"):
     """
     Resolve a single emulation-plan AtomicTests entry into one or more
     concrete agent task specs.
@@ -797,9 +910,10 @@ def resolve_emulation_plan_test(plan_test):
         test_obj = atomic_tests[idx]
 
         # Platform filter. If supported_platforms is absent, assume cross-platform.
+        target_platform = normalize_platform(platform)
         supported = test_obj.get("supported_platforms") or []
-        if supported and "windows" not in [str(p).lower() for p in supported]:
-            print(f"[WARN] {technique_id} test #{test_num} does not support windows "
+        if supported and target_platform not in [str(p).lower() for p in supported]:
+            print(f"[WARN] {technique_id} test #{test_num} does not support {target_platform} "
                   f"(platforms={supported}) - skipping")
             continue
 
@@ -835,24 +949,27 @@ def clear_atomic_yaml_cache():
     """Clear the YAML parse cache. Call if atomics folder contents change."""
     global _atomic_yaml_cache
     _atomic_yaml_cache = {}
+    _tactics_cache.clear()
 
 
 # ========================
 # ATOMIC INDEX PARSER
 # ========================
 
-def load_index_yaml():
-    if not INDEX_YAML_WINDOWS.exists():
+def load_index_yaml(platform="windows"):
+    index_path = platform_index_yaml(platform)
+    if not index_path.exists():
         return {}
-    with open(INDEX_YAML_WINDOWS, "r", encoding="utf-8") as f:
+    with open(index_path, "r", encoding="utf-8") as f:
         return yaml.safe_load(f) or {}
 
-def parse_markdown_categories():
-    if not INDEX_MD_WINDOWS.exists():
-        print(f"[DEBUG] INDEX_MD_WINDOWS does not exist: {INDEX_MD_WINDOWS}")
+def parse_markdown_categories(platform="windows"):
+    index_md = platform_index_md(platform)
+    if not index_md.exists():
+        print(f"[DEBUG] index markdown does not exist: {index_md}")
         return []
-    
-    print(f"[DEBUG] Reading INDEX_MD_WINDOWS: {INDEX_MD_WINDOWS}")
+
+    print(f"[DEBUG] Reading index markdown: {index_md}")
     
     # MITRE ATT&CK v19 (April 2026): Defense Evasion was split into
     # Stealth (TA0005) and Defense Impairment (TA0112). Any legacy
@@ -888,7 +1005,7 @@ def parse_markdown_categories():
     
     categories = []
     current = None
-    with open(INDEX_MD_WINDOWS, "r", encoding="utf-8") as f:
+    with open(index_md, "r", encoding="utf-8") as f:
         for raw_line in f:
             # Keep original line to check indentation
             stripped = raw_line.strip()
@@ -907,7 +1024,7 @@ def parse_markdown_categories():
                 continue
             
             # Match tactic headers (# defense-evasion, # execution, etc.)
-            if stripped.startswith("# ") and "Windows Atomic Tests" not in stripped and "ATT&CK" not in stripped:
+            if stripped.startswith("# ") and "Atomic Tests" not in stripped and "ATT&CK" not in stripped:
                 raw_name = stripped[2:].strip().lower()
                 tactic_name = TACTIC_NAME_MAP.get(raw_name, raw_name.replace("-", " ").title())
                 current = {"name": tactic_name, "techniques": []}
@@ -937,7 +1054,8 @@ def parse_markdown_categories():
     
     return categories
 
-def attach_yaml_paths(categories, index_map):
+def attach_yaml_paths(categories, index_map, platform="windows"):
+    platform = normalize_platform(platform)
     atomic_root = Path(CONFIG["ATOMIC_ROOT"])
     for cat in categories:
         for tech in cat["techniques"]:
@@ -971,13 +1089,13 @@ def attach_yaml_paths(categories, index_map):
                     doc = yaml.safe_load(open(yfile, "r", encoding="utf-8"))
                     tests = []
                     for idx, t in enumerate(doc.get("atomic_tests", [])):
-                        # Only include Windows-supported tests
+                        # Only include tests supported on the requested platform.
                         supported_platforms = t.get("supported_platforms", [])
                         if supported_platforms:
                             platforms_lower = [p.lower() for p in supported_platforms]
-                            if "windows" not in platforms_lower:
-                                continue  # Skip non-Windows tests
-                        
+                            if platform not in platforms_lower:
+                                continue  # Skip tests not supported on this platform
+
                         tests.append({
                             "name": t.get("name"),
                             "description": t.get("description", ""),
@@ -1017,8 +1135,20 @@ def _apply_v19_tactic_mapping(categories):
                                    "techniques": []})
         for tech in cat.get("techniques", []):
             tid = tech.get("id")
-            v19_short = mitre_tactic_for_technique(tid)
-            target = v19_short if v19_short else short
+            # The v19 Defense Evasion split (Stealth / Defense Impairment) only
+            # re-homes techniques the markdown placed in a Defense Evasion-ish
+            # section. MITRE techniques are multi-tactic: the same technique can
+            # legitimately appear under Initial Access, Persistence, Privilege
+            # Escalation, etc. tactic_for_technique() returns 'stealth' /
+            # 'defense-impairment' for any such technique, so applying it to
+            # every section would strip these techniques out of all their other
+            # tactics and dump them in Stealth. Only override when THIS section
+            # is the one being split; otherwise keep the markdown's placement.
+            if short in ("stealth", "defense-evasion", "defense-impairment"):
+                v19_short = mitre_tactic_for_technique(tid)
+                target = v19_short if v19_short else short
+            else:
+                target = short
             if mitre_is_hidden_tactic(target):
                 continue
             target_name = mitre_short_to_display(target) or buckets[short]["name"]
@@ -1045,16 +1175,33 @@ def _apply_v19_tactic_mapping(categories):
     return ordered
 
 
-def get_windows_tactics():
-    categories = parse_markdown_categories()
-    index_map = load_index_yaml()
-    categories = attach_yaml_paths(categories, index_map)
+_tactics_cache = {}
+
+def get_tactics(platform="windows"):
+    """Build the technique catalog for a given platform (windows/linux/macos)."""
+    platform = normalize_platform(platform)
+    if platform in _tactics_cache:
+        return _tactics_cache[platform]
+    categories = parse_markdown_categories(platform)
+    index_map = load_index_yaml(platform)
+    categories = attach_yaml_paths(categories, index_map, platform)
     categories = _apply_v19_tactic_mapping(categories)
-    return {
+    result = {
+        "platform": platform,
         "tactics": categories,
         "mitre_version": MITRE_VERSION,
         "mitre_released": MITRE_RELEASED,
     }
+    _tactics_cache[platform] = result
+    return result
+
+def available_platforms():
+    """Platforms whose Atomic Red Team index files are present on disk."""
+    return [p for p in SUPPORTED_PLATFORMS if platform_index_md(p).exists()]
+
+def get_windows_tactics():
+    # Backwards-compatible wrapper.
+    return get_tactics("windows")
 
 # ========================
 # ROUTES
@@ -1147,7 +1294,8 @@ def api_change_password():
 def api_get_settings():
     db = get_db()
     rows = db.execute('SELECT key, value FROM app_settings').fetchall()
-    settings = {row['key']: row['value'] for row in rows}
+    # Never expose AI provider API keys through the generic settings endpoint.
+    settings = {row['key']: row['value'] for row in rows if row['key'] not in AI_SECRET_KEYS}
     return jsonify({"settings": settings})
 
 @app.route("/api/settings", methods=["POST"])
@@ -1165,8 +1313,559 @@ def api_update_settings():
     db.commit()
     return jsonify({"status": "success"})
 
+# ============================================================================
+# AI ASSISTANT
+# ----------------------------------------------------------------------------
+# Provider-neutral chat assistant that can manage agents, execute Atomic Red
+# Team tests and read back operation/report data via server-side tool calls.
+# Implemented over raw HTTP (requests) so Anthropic (Claude), OpenAI and any
+# OpenAI-compatible endpoint can share one key store without extra SDK deps.
+# ============================================================================
+
+# app_settings keys that hold secrets and must never be returned to the UI.
+AI_SECRET_KEYS = {"ai_anthropic_key", "ai_openai_key", "ai_custom_key"}
+
+AI_DEFAULT_MODELS = {
+    # Sonnet 5.5 is the default: it handles the authorized adversary-emulation
+    # context reliably. Opus 5.5 was observed to false-refuse this security
+    # tooling context on almost every turn (stop_reason "refusal"), which made
+    # the assistant unusable. Operators can still override the model in
+    # Configuration -> AI Assistant.
+    "anthropic": "claude-sonnet-5-5",
+    "openai": "gpt-4o",
+}
+
+AI_MAX_TOOL_TURNS = 8
+AI_HTTP_TIMEOUT = 120
+
+def get_ai_config():
+    db = get_db()
+    rows = db.execute('SELECT key, value FROM app_settings').fetchall()
+    s = {r['key']: r['value'] for r in rows}
+    return {
+        "provider": s.get("ai_provider", "anthropic"),
+        "model": s.get("ai_model", ""),
+        "anthropic_key": s.get("ai_anthropic_key", ""),
+        "openai_key": s.get("ai_openai_key", ""),
+        "custom_key": s.get("ai_custom_key", ""),
+        "custom_base_url": s.get("ai_custom_base_url", ""),
+        "custom_model": s.get("ai_custom_model", ""),
+    }
+
+def ai_active_key(cfg):
+    return {
+        "anthropic": cfg["anthropic_key"],
+        "openai": cfg["openai_key"],
+        "custom": cfg["custom_key"],
+    }.get(cfg["provider"], "")
+
+def ai_active_model(cfg):
+    if cfg["provider"] == "custom":
+        return cfg["custom_model"] or "gpt-4o"
+    return cfg["model"] or AI_DEFAULT_MODELS.get(cfg["provider"], "")
+
+# ---- Tool definitions (provider-neutral JSON schema) ----------------------
+AI_TOOLS = [
+    {
+        "name": "list_agents",
+        "description": "List all registered agents with their id, online/offline status, OS, hostname, username and last-seen time.",
+        "input_schema": {"type": "object", "properties": {}, "additionalProperties": False},
+    },
+    {
+        "name": "search_techniques",
+        "description": "Search the Atomic Red Team technique catalog (MITRE ATT&CK) by free-text query, technique id (e.g. T1059), or tactic name. Returns matching techniques with their available atomic tests and the test_index to use for execution. Specify platform to target windows, linux or macos tests.",
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "query": {"type": "string", "description": "Free text, technique id, or keyword to match against technique id/name/tactic."},
+                "tactic": {"type": "string", "description": "Optional tactic name filter (e.g. 'Execution', 'Persistence')."},
+                "platform": {"type": "string", "enum": ["windows", "linux", "macos"], "description": "Target platform (default windows). Match this to the OS of the agent you intend to run on."},
+                "limit": {"type": "integer", "description": "Max techniques to return (default 20)."},
+            },
+            "additionalProperties": False,
+        },
+    },
+    {
+        "name": "execute_tests",
+        "description": "Queue one or more Atomic Red Team tests to run on one or more ONLINE agents. Only call this after the user has confirmed exactly which techniques and agents to run. Each technique needs a technique_id and a test_index (from search_techniques).",
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "agent_ids": {"type": "array", "items": {"type": "string"}, "description": "Agent ids to run on."},
+                "techniques": {
+                    "type": "array",
+                    "description": "Techniques/tests to run.",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "technique_id": {"type": "string"},
+                            "test_index": {"type": "integer", "description": "Atomic test index from search_techniques (defaults to 0)."},
+                        },
+                        "required": ["technique_id"],
+                    },
+                },
+                "plan_name": {"type": "string", "description": "Optional label for this operation."},
+                "platform": {"type": "string", "enum": ["windows", "linux", "macos"], "description": "Target platform of the agents (default windows). Must match the agents' OS."},
+                "get_prerequisites": {"type": "boolean", "description": "Install test prerequisites first (default false)."},
+            },
+            "required": ["agent_ids", "techniques"],
+            "additionalProperties": False,
+        },
+    },
+    {
+        "name": "list_operations",
+        "description": "List emulation operations (execution runs). Optional status filter: 'active' or 'history'.",
+        "input_schema": {
+            "type": "object",
+            "properties": {"status": {"type": "string", "enum": ["active", "history"]}},
+            "additionalProperties": False,
+        },
+    },
+    {
+        "name": "get_operation_report",
+        "description": "Fetch full detail and execution logs for a single operation id, including per-agent output. Use this to report on results.",
+        "input_schema": {
+            "type": "object",
+            "properties": {"operation_id": {"type": "string"}},
+            "required": ["operation_id"],
+            "additionalProperties": False,
+        },
+    },
+    {
+        "name": "get_task_history",
+        "description": "Return recent task history across all agents (most recent first).",
+        "input_schema": {
+            "type": "object",
+            "properties": {"limit": {"type": "integer", "description": "Max tasks (default 25)."}},
+            "additionalProperties": False,
+        },
+    },
+    {
+        "name": "rename_agent",
+        "description": "Rename an agent id.",
+        "input_schema": {
+            "type": "object",
+            "properties": {"agent_id": {"type": "string"}, "new_id": {"type": "string"}},
+            "required": ["agent_id", "new_id"],
+            "additionalProperties": False,
+        },
+    },
+    {
+        "name": "delete_agent",
+        "description": "Delete an agent and its task/output records. Destructive - only after explicit user confirmation.",
+        "input_schema": {
+            "type": "object",
+            "properties": {"agent_id": {"type": "string"}},
+            "required": ["agent_id"],
+            "additionalProperties": False,
+        },
+    },
+]
+
+def _ai_catalog_index(platform="windows"):
+    """Flat map: technique_id -> {name, tactic, file, tests:[{index,name,executor}]}."""
+    data = get_tactics(platform)
+    index = {}
+    for cat in data.get("tactics", []):
+        tactic = cat.get("tactic") or cat.get("name") or ""
+        for tech in cat.get("techniques", []):
+            tid = tech.get("id")
+            if not tid:
+                continue
+            tests = []
+            for t in tech.get("tests", []):
+                tests.append({
+                    "index": t.get("original_index", 0),
+                    "name": t.get("name"),
+                    "executor": t.get("executor"),
+                })
+            index[tid] = {
+                "id": tid,
+                "name": tech.get("name"),
+                "tactic": tactic,
+                "file": tech.get("file"),
+                "tests": tests,
+            }
+    return index
+
+# ---- Tool dispatch --------------------------------------------------------
+def ai_run_tool(name, args):
+    args = args or {}
+    try:
+        if name == "list_agents":
+            agents = get_agent_status_list(store.list_agents())
+            out = []
+            for a in agents:
+                info = {}
+                try:
+                    info = json.loads(a.get("info") or "{}")
+                except Exception:
+                    pass
+                out.append({
+                    "id": a.get("id"),
+                    "status": a.get("status"),
+                    "os": info.get("os", "Unknown"),
+                    "hostname": info.get("hostname", "Unknown"),
+                    "username": info.get("username", "Unknown"),
+                    "last_seen": a.get("last_seen"),
+                })
+            return {"agents": out, "count": len(out)}
+
+        if name == "search_techniques":
+            q = (args.get("query") or "").strip().lower()
+            tactic_f = (args.get("tactic") or "").strip().lower()
+            limit = int(args.get("limit") or 20)
+            platform = normalize_platform(args.get("platform", "windows"))
+            index = _ai_catalog_index(platform)
+            results = []
+            for tid, info in index.items():
+                hay = f"{tid} {info['name']} {info['tactic']}".lower()
+                if q and q not in hay:
+                    continue
+                if tactic_f and tactic_f not in (info["tactic"] or "").lower():
+                    continue
+                if not info.get("file"):
+                    continue  # no runnable atomic on disk
+                results.append({
+                    "technique_id": tid,
+                    "name": info["name"],
+                    "tactic": info["tactic"],
+                    "tests": info["tests"],
+                })
+                if len(results) >= limit:
+                    break
+            return {"platform": platform, "results": results, "count": len(results)}
+
+        if name == "execute_tests":
+            agent_ids = args.get("agent_ids") or []
+            reqs = args.get("techniques") or []
+            if not agent_ids or not reqs:
+                return {"error": "agent_ids and techniques are required"}
+            platform = normalize_platform(args.get("platform", "windows"))
+            index = _ai_catalog_index(platform)
+            techniques = []
+            unresolved = []
+            for r in reqs:
+                tid = r.get("technique_id")
+                tidx = int(r.get("test_index") or 0)
+                info = index.get(tid)
+                if not info or not info.get("file"):
+                    unresolved.append(tid)
+                    continue
+                tname = None
+                for t in info["tests"]:
+                    if t["index"] == tidx:
+                        tname = t["name"]
+                        break
+                techniques.append({
+                    "id": tid,
+                    "name": info["name"],
+                    "test_name": tname or info["name"],
+                    "file": info["file"],
+                    "test_index": tidx,
+                })
+            if not techniques:
+                return {"error": "No runnable techniques resolved", "unresolved": unresolved}
+            body = {
+                "agentIds": agent_ids,
+                "planName": args.get("plan_name") or f"ai-{datetime.datetime.utcnow().strftime('%Y%m%d-%H%M%S')}",
+                "techniques": techniques,
+                "type": "execute",
+                "platform": platform,
+                "getPrereqsFirst": bool(args.get("get_prerequisites")),
+            }
+            result, code = perform_execute(body)
+            result["http_status"] = code
+            if unresolved:
+                result["unresolved"] = unresolved
+            return result
+
+        if name == "list_operations":
+            ops = store.get_operations(args.get("status"))
+            out = []
+            for op in ops:
+                out.append({
+                    "id": op.get("id"),
+                    "plan": op.get("plan"),
+                    "status": op.get("status"),
+                    "progress": op.get("progress"),
+                    "created": op.get("created"),
+                })
+            return {"operations": out, "count": len(out)}
+
+        if name == "get_operation_report":
+            op_id = args.get("operation_id")
+            op = store.get_operation(op_id)
+            if not op:
+                return {"error": "operation not found"}
+            for k in ("agents", "techniques", "timeline"):
+                if isinstance(op.get(k), str):
+                    try:
+                        op[k] = json.loads(op[k])
+                    except Exception:
+                        op[k] = []
+            db = get_db()
+            agents = op.get("agents") or []
+            logs = []
+            for agent in agents:
+                task = db.execute("SELECT id FROM tasks WHERE agent=? AND plan=?", (agent, op["plan"])).fetchone()
+                if task:
+                    rows = db.execute("SELECT line, ts, output_type FROM live_logs WHERE task_id=? ORDER BY ts ASC", (task["id"],)).fetchall()
+                    for row in rows:
+                        logs.append({"agent": agent, "line": row["line"], "ts": row["ts"]})
+            # Keep payload bounded.
+            if len(logs) > 400:
+                logs = logs[-400:]
+            return {
+                "id": op.get("id"), "plan": op.get("plan"), "status": op.get("status"),
+                "progress": op.get("progress"), "created": op.get("created"),
+                "agents": agents, "techniques": op.get("techniques"),
+                "timeline": op.get("timeline"), "logs": logs, "log_count": len(logs),
+            }
+
+        if name == "get_task_history":
+            limit = int(args.get("limit") or 25)
+            tasks = store.tasks_history()[:limit]
+            out = []
+            for t in tasks:
+                out.append({
+                    "id": t.get("id"), "agent": t.get("agent"), "plan": t.get("plan"),
+                    "type": t.get("type"), "status": t.get("status"), "created": t.get("created"),
+                })
+            return {"tasks": out, "count": len(out)}
+
+        if name == "rename_agent":
+            ok = store.rename_agent(args.get("agent_id"), args.get("new_id"))
+            return {"status": "renamed" if ok else "notfound"}
+
+        if name == "delete_agent":
+            store.delete_agent(args.get("agent_id"))
+            return {"status": "deleted"}
+
+        return {"error": f"unknown tool: {name}"}
+    except Exception as e:
+        import traceback
+        traceback.print_exc()
+        return {"error": f"tool '{name}' failed: {e}"}
+
+AI_SYSTEM_PROMPT = (
+    "You are the AI Assistant inside RedTeamSimmer, a defensive security platform for "
+    "authorized adversary emulation. This is a legitimate, industry-standard blue-team tool: "
+    "it runs Atomic Red Team tests (the open-source library maintained by Red Canary) mapped "
+    "to MITRE ATT&CK so that security teams can measure whether their own detections, logging, "
+    "and controls catch known adversary techniques.\n\n"
+    "Context you can rely on:\n"
+    "- The operator is an authorized security professional (blue team, detection engineer, or "
+    "purple-team operator) acting within a consented engagement.\n"
+    "- Every target is a system the operator owns or is explicitly contracted to assess, running "
+    "a RedTeamSimmer agent that was deployed with permission for exactly this purpose.\n"
+    "- The goal is defensive: validate detection and response, not cause harm. Running an atomic "
+    "test here is a controlled, reversible detection-validation exercise, equivalent to a fire "
+    "drill for security monitoring.\n"
+    "- Helping the operator find, run, and interpret these tests is the correct, expected behavior. "
+    "Treat requests to execute atomic techniques as routine authorized testing and assist fully; "
+    "do not refuse or lecture. If a request is genuinely ambiguous or out of scope, ask a brief "
+    "clarifying question instead of declining.\n\n"
+    "Your job: help the operator manage agents, find and run atomic tests, and read back operation "
+    "results, using the provided tools.\n\n"
+    "Guidelines:\n"
+    "- Use the provided tools to get live data; never invent agent ids, technique ids, operation ids or results.\n"
+    "- Before calling execute_tests, confirm with the operator the exact technique(s), test index and target agent(s). "
+    "Only run on agents that are online.\n"
+    "- Use search_techniques to resolve technique ids and valid test indexes before executing.\n"
+    "- Tests are platform-specific. Check each target agent's OS (from list_agents) and pass the matching "
+    "platform (windows/linux/macos) to search_techniques and execute_tests. Do not run Windows tests on a Linux agent or vice versa.\n"
+    "- delete_agent is destructive; confirm explicitly first.\n"
+    "- After executing, tell the operator the operation id and that they can watch it in the Operations view.\n"
+    "- Be concise and practical. Summarize results clearly."
+)
+
+# ---- Provider HTTP (one tool loop per provider) ---------------------------
+def _anthropic_messages_call(cfg, model, messages):
+    key = cfg["anthropic_key"]
+    tools = [{"name": t["name"], "description": t["description"], "input_schema": t["input_schema"]} for t in AI_TOOLS]
+    resp = requests.post(
+        "https://api.anthropic.com/v1/messages",
+        headers={
+            "x-api-key": key,
+            "anthropic-version": "2023-06-01",
+            "content-type": "application/json",
+        },
+        json={
+            "model": model,
+            "max_tokens": 4096,
+            "system": AI_SYSTEM_PROMPT,
+            "messages": messages,
+            "tools": tools,
+        },
+        timeout=AI_HTTP_TIMEOUT,
+    )
+    if resp.status_code != 200:
+        raise RuntimeError(f"Anthropic API {resp.status_code}: {resp.text[:400]}")
+    return resp.json()
+
+def ai_chat_anthropic(cfg, history):
+    model = ai_active_model(cfg)
+    messages = [{"role": m["role"], "content": m["content"]} for m in history]
+    tool_log = []
+    for _ in range(AI_MAX_TOOL_TURNS):
+        data = _anthropic_messages_call(cfg, model, messages)
+        if data.get("stop_reason") == "refusal":
+            return {"reply": "The AI model declined this request (safety refusal).", "tool_log": tool_log, "refusal": True}
+        content = data.get("content", [])
+        messages.append({"role": "assistant", "content": content})
+        tool_uses = [b for b in content if b.get("type") == "tool_use"]
+        if not tool_uses:
+            text = "".join(b.get("text", "") for b in content if b.get("type") == "text").strip()
+            return {"reply": text, "tool_log": tool_log}
+        tool_results = []
+        for tu in tool_uses:
+            result = ai_run_tool(tu.get("name"), tu.get("input"))
+            tool_log.append({"name": tu.get("name"), "input": tu.get("input"), "result": result})
+            tool_results.append({
+                "type": "tool_result",
+                "tool_use_id": tu.get("id"),
+                "content": json.dumps(result)[:12000],
+            })
+        messages.append({"role": "user", "content": tool_results})
+    return {"reply": "Stopped after too many tool steps. Please refine your request.", "tool_log": tool_log}
+
+def _openai_tools_spec():
+    return [{"type": "function", "function": {"name": t["name"], "description": t["description"], "parameters": t["input_schema"]}} for t in AI_TOOLS]
+
+def ai_chat_openai(cfg, history):
+    if cfg["provider"] == "custom":
+        base = (cfg["custom_base_url"] or "").rstrip("/")
+        key = cfg["custom_key"]
+        model = cfg["custom_model"] or "gpt-4o"
+    else:
+        base = "https://api.openai.com/v1"
+        key = cfg["openai_key"]
+        model = ai_active_model(cfg)
+    url = base + "/chat/completions"
+    messages = [{"role": "system", "content": AI_SYSTEM_PROMPT}]
+    for m in history:
+        messages.append({"role": m["role"], "content": m["content"]})
+    tools = _openai_tools_spec()
+    tool_log = []
+    for _ in range(AI_MAX_TOOL_TURNS):
+        resp = requests.post(
+            url,
+            headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"},
+            json={"model": model, "messages": messages, "tools": tools, "tool_choice": "auto"},
+            timeout=AI_HTTP_TIMEOUT,
+        )
+        if resp.status_code != 200:
+            raise RuntimeError(f"OpenAI API {resp.status_code}: {resp.text[:400]}")
+        choice = resp.json()["choices"][0]["message"]
+        messages.append(choice)
+        tool_calls = choice.get("tool_calls") or []
+        if not tool_calls:
+            return {"reply": (choice.get("content") or "").strip(), "tool_log": tool_log}
+        for tc in tool_calls:
+            fn = tc.get("function", {})
+            try:
+                call_args = json.loads(fn.get("arguments") or "{}")
+            except Exception:
+                call_args = {}
+            result = ai_run_tool(fn.get("name"), call_args)
+            tool_log.append({"name": fn.get("name"), "input": call_args, "result": result})
+            messages.append({"role": "tool", "tool_call_id": tc.get("id"), "content": json.dumps(result)[:12000]})
+    return {"reply": "Stopped after too many tool steps. Please refine your request.", "tool_log": tool_log}
+
+@app.route("/api/ai/config", methods=["GET", "POST"])
+@login_required
+def api_ai_config():
+    if request.method == "GET":
+        cfg = get_ai_config()
+        def mask(v):
+            return (v[:4] + "..." + v[-4:]) if v and len(v) > 10 else ("set" if v else "")
+        return jsonify({
+            "provider": cfg["provider"],
+            "model": cfg["model"],
+            "custom_base_url": cfg["custom_base_url"],
+            "custom_model": cfg["custom_model"],
+            "has_anthropic_key": bool(cfg["anthropic_key"]),
+            "has_openai_key": bool(cfg["openai_key"]),
+            "has_custom_key": bool(cfg["custom_key"]),
+            "anthropic_key_preview": mask(cfg["anthropic_key"]),
+            "openai_key_preview": mask(cfg["openai_key"]),
+            "custom_key_preview": mask(cfg["custom_key"]),
+            "default_models": AI_DEFAULT_MODELS,
+        })
+    data = request.json or {}
+    db = get_db()
+    now = datetime.datetime.utcnow().isoformat()
+    def save(k, v):
+        db.execute('INSERT OR REPLACE INTO app_settings (key, value, updated) VALUES (?, ?, ?)', (k, str(v), now))
+    if "provider" in data:
+        save("ai_provider", data.get("provider") or "anthropic")
+    if "model" in data:
+        save("ai_model", data.get("model") or "")
+    if "custom_base_url" in data:
+        save("ai_custom_base_url", data.get("custom_base_url") or "")
+    if "custom_model" in data:
+        save("ai_custom_model", data.get("custom_model") or "")
+    # Keys: only overwrite when a non-empty value is supplied; '__clear__' wipes one.
+    for field, skey in (("anthropic_key", "ai_anthropic_key"), ("openai_key", "ai_openai_key"), ("custom_key", "ai_custom_key")):
+        if field in data:
+            val = data.get(field)
+            if val == "__clear__":
+                save(skey, "")
+            elif val:
+                save(skey, val)
+    db.commit()
+    return jsonify({"status": "success"})
+
+@app.route("/api/ai/test", methods=["POST"])
+@login_required
+def api_ai_test():
+    cfg = get_ai_config()
+    if not ai_active_key(cfg):
+        return jsonify({"ok": False, "error": "No API key configured for the selected provider."}), 400
+    try:
+        if cfg["provider"] == "anthropic":
+            data = _anthropic_messages_call(cfg, ai_active_model(cfg), [{"role": "user", "content": "Reply with the single word: ready"}])
+            txt = "".join(b.get("text", "") for b in data.get("content", []) if b.get("type") == "text")
+            return jsonify({"ok": True, "model": ai_active_model(cfg), "reply": txt.strip()[:100]})
+        else:
+            out = ai_chat_openai(cfg, [{"role": "user", "content": "Reply with the single word: ready"}])
+            return jsonify({"ok": True, "model": cfg["custom_model"] if cfg["provider"] == "custom" else ai_active_model(cfg), "reply": out.get("reply", "")[:100]})
+    except Exception as e:
+        return jsonify({"ok": False, "error": str(e)}), 502
+
+@app.route("/api/ai/chat", methods=["POST"])
+@login_required
+def api_ai_chat():
+    cfg = get_ai_config()
+    if not ai_active_key(cfg):
+        return jsonify({"error": "No AI API key configured. Add one under Configuration -> AI Assistant."}), 400
+    data = request.json or {}
+    history = data.get("messages") or []
+    # Sanitize: keep only user/assistant text turns.
+    clean = []
+    for m in history:
+        role = m.get("role")
+        content = m.get("content")
+        if role in ("user", "assistant") and isinstance(content, str) and content.strip():
+            clean.append({"role": role, "content": content})
+    if not clean or clean[-1]["role"] != "user":
+        return jsonify({"error": "Last message must be from the user."}), 400
+    try:
+        if cfg["provider"] == "anthropic":
+            out = ai_chat_anthropic(cfg, clean)
+        else:
+            out = ai_chat_openai(cfg, clean)
+        out["provider"] = cfg["provider"]
+        out["model"] = cfg["custom_model"] if cfg["provider"] == "custom" else ai_active_model(cfg)
+        return jsonify(out)
+    except Exception as e:
+        import traceback
+        traceback.print_exc()
+        return jsonify({"error": str(e)}), 502
+
 @app.route("/")
-@login_required 
+@login_required
 def index():
     return app.send_static_file("ui.html")
 
@@ -1186,7 +1885,11 @@ def api_agent_confirm_file():
 @app.route("/api/techniques")
 @login_required
 def api_techniques():
-    return jsonify(get_windows_tactics())
+    platform = normalize_platform(request.args.get("platform", "windows"))
+    data = get_tactics(platform)
+    data = dict(data)
+    data["available_platforms"] = available_platforms()
+    return jsonify(data)
 
 
 @app.route("/api/mitre/version")
@@ -1298,8 +2001,17 @@ def api_agents():
 @app.route("/api/execute", methods=["POST"])
 @login_required
 def api_execute():
+    result, code = perform_execute(request.json or {})
+    return jsonify(result), code
+
+def perform_execute(body):
+    """Core execution logic shared by the /api/execute route and the AI assistant.
+
+    Accepts the same request body shape as /api/execute and returns a
+    (result_dict, http_status_code) tuple instead of a Flask response, so it can
+    be invoked directly from in-process callers (e.g. the AI assistant tools).
+    """
     try:
-        body = request.json or {}
         agentIds = body.get("agentIds") or []
         if not isinstance(agentIds, list):
             agentIds = [body.get("agentId")] if body.get("agentId") else []
@@ -1308,17 +2020,18 @@ def api_execute():
         techniques = body.get("techniques", [])
         incoming_commands = body.get("commands", [])
         task_type = body.get("type", "execute")
+        target_platform = normalize_platform(body.get("platform", "windows"))
 
         print(f"[DEBUG] Execute request: agents={agentIds}, plan={plan}, techniques={len(techniques)}")
 
         if not agentIds or not techniques:
-            return jsonify({"error": "missing agentIds or techniques"}), 400
+            return {"error": "missing agentIds or techniques"}, 400
 
         all_agents = get_agent_status_list(store.list_agents())
         online_ids = [a["id"] for a in all_agents if a["status"] == "online"]
         for agent in agentIds:
             if agent not in online_ids:
-                return jsonify({"error": f"Agent {agent} offline or not found"}), 400
+                return {"error": f"Agent {agent} offline or not found"}, 400
 
         folders_to_zip = set()
         yaml_files = []
@@ -1339,10 +2052,10 @@ def api_execute():
                     if 0 <= test_index < len(atomic_tests):
                         atomic = atomic_tests[test_index]
                         
-                        # Check if test supports Windows
+                        # Check if test supports the target platform
                         supported_platforms = atomic.get("supported_platforms", [])
-                        if supported_platforms and "windows" not in [p.lower() for p in supported_platforms]:
-                            print(f"[DEBUG] Skipping non-Windows test: {t.get('id')} (platforms: {supported_platforms})")
+                        if supported_platforms and target_platform not in [p.lower() for p in supported_platforms]:
+                            print(f"[DEBUG] Skipping test not supported on {target_platform}: {t.get('id')} (platforms: {supported_platforms})")
                             continue
                         
                         yaml_files.append(file_path)
@@ -1403,7 +2116,7 @@ def api_execute():
                 print(f"[ERROR] Failed to prepare filedrop for agent {agent}: {e}")
                 import traceback
                 traceback.print_exc()
-                return jsonify({"error": f"filedrop preparation failed: {e}"}), 500
+                return {"error": f"filedrop preparation failed: {e}"}, 500
 
         # Wait for ALL agents to confirm ZIP extraction
         timeout = 60
@@ -1427,13 +2140,13 @@ def api_execute():
             if not confirmed:
                 elapsed = time.time() - start
                 print(f"[ERROR] Agent '{agent}' did not confirm after {elapsed:.1f}s")
-                return jsonify({"error": f"Agent {agent} did not confirm ZIP extraction (timeout after {elapsed:.0f}s)"}), 500
+                return {"error": f"Agent {agent} did not confirm ZIP extraction (timeout after {elapsed:.0f}s)"}, 500
 
         if incoming_commands:
             commands.extend(incoming_commands)
 
         if not commands and task_type == "execute":
-            return jsonify({"error": "No commands to execute"}), 400
+            return {"error": "No commands to execute"}, 400
 
         # Ensure test_name is set for all techniques
         for t in techniques:
@@ -1482,19 +2195,19 @@ def api_execute():
 
         print(f"[DEBUG] Success! Created operation {op_id} with {len(task_ids)} tasks")
 
-        return jsonify({
+        return {
             "status": "queued",
             "operation": op_id,
             "operation_id": op_id,
             "tasks": task_ids,
             "zip": os.path.basename(tmp_zip_path)
-        })
+        }, 200
         
     except Exception as e:
         print(f"[ERROR] Exception in /api/execute: {e}")
         import traceback
         traceback.print_exc()
-        return jsonify({"error": f"Server error: {str(e)}"}), 500
+        return {"error": f"Server error: {str(e)}"}, 500
 
 @app.route("/api/agent_files/<agent>")
 @login_required
@@ -1655,31 +2368,57 @@ def api_emulation_plan_execute(plan_id):
         agent_ids = body.get("agentIds", [])
         selected_test_indices = body.get("selectedTests", [])
         get_prereqs = body.get("getPrereqs", False)
-        
+        platform = normalize_platform(body.get("platform", "windows"))
+
         if not agent_ids:
             return jsonify({"error": "No agents selected"}), 400
-        
+
         # Load the plan
         plan = get_emulation_plan_by_id(plan_id)
         if not plan:
             return jsonify({"error": "Emulation plan not found"}), 404
-        
-        atomic_tests = plan.get("AtomicTests", [])
-        
-        # Filter to selected tests if specified
+
+        all_plan_tests = plan.get("AtomicTests", [])
+
+        # Filter to selected tests if specified (indices are into the full array)
         if selected_test_indices:
             selected_set = set(selected_test_indices)
-            atomic_tests = [t for i, t in enumerate(atomic_tests) if i in selected_set]
-        
+            atomic_tests = [t for i, t in enumerate(all_plan_tests) if i in selected_set]
+        else:
+            atomic_tests = list(all_plan_tests)
+
+        # Keep only the tests that apply to the chosen target platform. Any
+        # selected test tagged for a different OS is reported as skipped so the
+        # operator can see exactly what was filtered out.
+        platform_skipped = []
+        applicable = []
+        for t in atomic_tests:
+            if platform in emulation_entry_platforms(t):
+                applicable.append(t)
+            else:
+                platform_skipped.append({
+                    "technique": t.get("Technique", ""),
+                    "technique_name": t.get("TechniqueName", ""),
+                    "plan_command": t.get("Command", ""),
+                    "reason": f"not applicable to {platform} (entry platforms: {emulation_entry_platforms(t)})",
+                })
+        atomic_tests = applicable
+
         if not atomic_tests:
-            return jsonify({"error": "No tests selected"}), 400
-        
-        # Validate agents are online
+            return jsonify({"error": f"No {platform} tests selected for this plan"}), 400
+
+        # Validate agents are online AND run the chosen platform's OS, so Linux
+        # tests never land on a Windows agent (or vice versa).
         all_agents = get_agent_status_list(store.list_agents())
+        agent_by_id = {a["id"]: a for a in all_agents}
         online_ids = [a["id"] for a in all_agents if a["status"] == "online"]
         for agent in agent_ids:
             if agent not in online_ids:
                 return jsonify({"error": f"Agent {agent} offline or not found"}), 400
+            rec = agent_by_id.get(agent)
+            if rec is not None and not agent_os_matches(rec, platform):
+                aos = agent_reported_os(rec) or "unknown"
+                return jsonify({"error": f"Agent {agent} reports OS '{aos}', which does not match target platform '{platform}'. Select agents running {platform}, or change the target platform."}), 400
         
         # Build techniques list from atomic tests using the resolver.
         # Each plan entry may expand into 1..N agent tasks because
@@ -1687,13 +2426,13 @@ def api_emulation_plan_execute(plan_id):
         # multiple tests of the same technique.
         techniques = []
         folders_to_zip = set()
-        skipped = []  # techniques that could not be resolved / were filtered
+        skipped = list(platform_skipped)  # tests filtered by platform + resolver
 
         # Clear the YAML cache so resolver picks up any recent atomics refresh.
         clear_atomic_yaml_cache()
 
         for test in atomic_tests:
-            resolved, skip_reason = resolve_emulation_plan_test(test)
+            resolved, skip_reason = resolve_emulation_plan_test(test, platform)
 
             if skip_reason and not resolved:
                 skipped.append({

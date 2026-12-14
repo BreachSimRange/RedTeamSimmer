@@ -20,8 +20,23 @@
 
   <aside class="bg-gray-900 text-gray-100 flex flex-col shadow-xl" style="background-color: #121212; width: 240px; min-width: 240px;">
     <div class="p-6 border-b border-gray-800">
-      <h1 class="text-4xl font-bold text-white tracking-wide">Red<span style="color: #de0039;">Team</span>Simmer</h1>
+      <h1 class="text-4xl font-bold text-white tracking-wide" style="display:flex; align-items:baseline;"><span style="color: #de0039;">REDTEAM</span><span id="brand-simmer" style="position:relative; display:inline-block; line-height:0.82;">SIMMER<span style="position:absolute; left:0; right:0; bottom:100%; margin-bottom:-3px; line-height:1; text-align:right;"><span id="brand-os" class="tracking-widest uppercase text-gray-500" style="display:inline-block; white-space:nowrap;">Open-Source</span></span></span></h1>
       <p class="text-xs tracking-widest uppercase text-gray-500 mt-1" style="font-size:1rem;">A Cool UI for Atomic Red Team!</p>
+      <script>
+        (function(){
+          function fitBrandOS(){
+            var s=document.getElementById('brand-simmer'), o=document.getElementById('brand-os');
+            if(!s||!o) return;
+            var base=16;
+            o.style.fontSize=base+'px';
+            var sw=s.getBoundingClientRect().width, ow=o.getBoundingClientRect().width;
+            if(ow>0) o.style.fontSize=(base*sw/ow*0.82).toFixed(2)+'px';
+          }
+          if(document.fonts&&document.fonts.ready){document.fonts.ready.then(fitBrandOS);}
+          window.addEventListener('load',fitBrandOS);
+          window.addEventListener('resize',fitBrandOS);
+        })();
+      </script>
     </div>
     <nav class="flex-1 px-4 py-6 space-y-1 text-lg">
       <a href="#dashboard" data-section="dashboard" class="menu-item flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-gray-800 transition">
@@ -35,6 +50,9 @@
       </a>
       <a href="#emulation" data-section="emulation" class="menu-item flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-gray-800 transition">
         <i data-lucide="crosshair"></i>Emulation Plans
+      </a>
+      <a href="#ai" data-section="ai" class="menu-item flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-gray-800 transition">
+        <i data-lucide="sparkles"></i>AI Assistant
       </a>
       <a href="#operations" data-section="operations" class="menu-item flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-gray-800 transition">
         <i data-lucide="folder-kanban"></i>Operations
@@ -144,11 +162,49 @@
     </section>
 
   
+    <section id="ai-section" class="hidden">
+      <div class="flex items-center justify-between mb-6">
+        <div>
+          <h2 class="text-4xl font-bold text-gray-900 tracking-wide flex items-center gap-3">
+            <i data-lucide="sparkles" class="text-red-600"></i> AI Assistant
+          </h2>
+          <p class="text-gray-500 mt-1">Chat to manage agents, run Atomic Red Team tests, and summarize results.</p>
+        </div>
+        <div id="ai-status-badge" class="text-sm px-3 py-1 rounded-full bg-gray-200 text-gray-600">Checking…</div>
+      </div>
+
+      <div id="ai-unconfigured" class="hidden bg-yellow-50 border border-yellow-300 text-yellow-800 rounded-xl p-4 mb-4">
+        No AI provider key is configured yet.
+        <a href="#settings" onclick="showSection('settings'); return false;" class="font-semibold underline">Add one in Configuration → AI Assistant</a>.
+      </div>
+
+      <div class="bg-white rounded-xl shadow border border-gray-200 flex flex-col" style="height: calc(100vh - 230px); min-height: 420px;">
+        <div id="ai-chat-log" class="flex-1 overflow-y-auto p-6 space-y-4"></div>
+        <div class="border-t border-gray-200 p-4">
+          <div class="flex flex-wrap gap-2 mb-3" id="ai-suggestions">
+            <button onclick="aiQuickPrompt('List all my agents and their status')" class="text-xs bg-gray-100 hover:bg-gray-200 text-gray-700 px-3 py-1 rounded-full">List my agents</button>
+            <button onclick="aiQuickPrompt('Search for T1059 techniques I can run')" class="text-xs bg-gray-100 hover:bg-gray-200 text-gray-700 px-3 py-1 rounded-full">Find T1059 tests</button>
+            <button onclick="aiQuickPrompt('Show my recent operations and summarize the latest results')" class="text-xs bg-gray-100 hover:bg-gray-200 text-gray-700 px-3 py-1 rounded-full">Summarize latest results</button>
+          </div>
+          <form id="ai-chat-form" class="flex items-end gap-3" onsubmit="aiSendMessage(event)">
+            <textarea id="ai-chat-input" rows="1" placeholder="Ask the assistant… (Enter to send, Shift+Enter for newline)"
+              class="flex-1 resize-none p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500"></textarea>
+            <button type="submit" id="ai-send-btn" class="bg-red-600 hover:bg-red-700 text-white px-5 py-3 rounded-lg font-semibold flex items-center gap-2">
+              <i data-lucide="send"></i><span>Send</span>
+            </button>
+            <button type="button" onclick="aiResetChat()" class="bg-gray-200 hover:bg-gray-300 text-gray-700 px-3 py-3 rounded-lg" title="Clear conversation">
+              <i data-lucide="trash-2"></i>
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+
     <section id="agent-section" class="hidden">
       <h2 class="text-4xl font-bold text-gray-900 mb-8 tracking-wide">Agent Management</h2>
        <div class="bg-gradient-to-r from-red-50 to-orange-50 border-l-4 border-red-500 rounded-r-xl p-4 mb-8">
         <p class="text-red-800 text-sm">
-          <strong>Note:</strong> Only Windows based agents are supported now.
+          <strong>Note:</strong> Windows, Linux and macOS agents are supported. The <strong>Windows agent</strong> (Go, <code>agent/</code>) runs tests via Invoke-AtomicRedTeam/PowerShell. The <strong>Linux &amp; macOS agent</strong> (Python, <code>agent/linux/</code>) runs <code>sh</code>/<code>bash</code> tests directly with <code>subprocess</code> &mdash; no PowerShell required. Deploy the agent that matches each target's OS.
         </p>
       </div>
       <div class="bg-white rounded-xl shadow border border-gray-200 p-6 mb-12">
@@ -182,9 +238,18 @@
           <i data-lucide="plus-circle"></i> New Plan
         </button>
       </div>
-  <div class="bg-gradient-to-r from-red-50 to-orange-50 border-l-4 border-red-500 rounded-r-xl p-4 mb-8">
-        <p class="text-red-800 text-sm">
-          <strong>Note:</strong> As of now, RedTeamSimmer only supports atomic tests for WINDOWS platform only. It may change in the future.
+  <div class="bg-white border border-gray-200 rounded-xl p-4 mb-8 flex flex-wrap items-center gap-4">
+        <div class="flex items-center gap-2">
+          <i data-lucide="monitor" class="text-gray-500"></i>
+          <label for="platform-select" class="text-sm font-semibold text-gray-700">Target platform</label>
+          <select id="platform-select" onchange="platformChanged()" class="p-2 border border-gray-300 rounded-lg text-sm">
+            <option value="windows">Windows</option>
+            <option value="linux">Linux</option>
+            <option value="macos">macOS</option>
+          </select>
+        </div>
+        <p class="text-gray-500 text-sm flex-1">
+          Technique catalog and execution target the selected platform. Make sure your selected agent(s) run this OS.
         </p>
       </div>
       <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-10">
@@ -448,23 +513,73 @@
         Logout
       </button>
     </div>
+
+    <div class="bg-white rounded-xl shadow border border-gray-200 p-6 lg:col-span-2">
+      <h3 class="text-xl font-semibold text-gray-800 mb-4 flex items-center gap-2">
+        <i data-lucide="sparkles" class="text-red-600"></i> AI Assistant
+      </h3>
+      <p class="text-sm text-gray-500 mb-4">Configure the AI provider used by the chat assistant. API keys are stored on the server and never shown back in full.</p>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Provider</label>
+          <select id="ai-provider" onchange="aiProviderChanged()" class="w-full p-3 border border-gray-300 rounded-lg">
+            <option value="anthropic">Anthropic (Claude)</option>
+            <option value="openai">OpenAI</option>
+            <option value="custom">Custom (OpenAI-compatible)</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Model <span class="text-gray-400 font-normal">(blank = default)</span></label>
+          <input type="text" id="ai-model" placeholder="claude-sonnet-5-5" class="w-full p-3 border border-gray-300 rounded-lg">
+        </div>
+      </div>
+
+      <div id="ai-key-anthropic" class="ai-key-field mt-4">
+        <label class="block text-sm font-medium text-gray-700 mb-1">Anthropic API Key <span id="ai-anthropic-state" class="text-xs text-gray-400"></span></label>
+        <input type="password" id="ai-anthropic-key" placeholder="sk-ant-…" class="w-full p-3 border border-gray-300 rounded-lg">
+      </div>
+      <div id="ai-key-openai" class="ai-key-field mt-4 hidden">
+        <label class="block text-sm font-medium text-gray-700 mb-1">OpenAI API Key <span id="ai-openai-state" class="text-xs text-gray-400"></span></label>
+        <input type="password" id="ai-openai-key" placeholder="sk-…" class="w-full p-3 border border-gray-300 rounded-lg">
+      </div>
+      <div id="ai-key-custom" class="ai-key-field mt-4 hidden space-y-4">
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Base URL (OpenAI-compatible)</label>
+          <input type="text" id="ai-custom-base-url" placeholder="https://host/v1" class="w-full p-3 border border-gray-300 rounded-lg">
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Model</label>
+          <input type="text" id="ai-custom-model" placeholder="model-name" class="w-full p-3 border border-gray-300 rounded-lg">
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">API Key <span id="ai-custom-state" class="text-xs text-gray-400"></span></label>
+          <input type="password" id="ai-custom-key" placeholder="key…" class="w-full p-3 border border-gray-300 rounded-lg">
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3 mt-5">
+        <button onclick="aiSaveConfig()" class="bg-red-600 hover:bg-red-700 text-white px-6 py-2 rounded-lg font-semibold">Save</button>
+        <button onclick="aiTestConfig()" class="bg-gray-800 hover:bg-gray-700 text-white px-6 py-2 rounded-lg font-semibold">Test Connection</button>
+        <span id="ai-config-msg" class="text-sm"></span>
+      </div>
+    </div>
   </div>
 </section>
 
     <section id="about-section" class="hidden">
-      <div class="max-w-6xl mx-auto">
-        <div class="bg-gradient-to-br from-gray-900 via-indigo-900 to-purple-900 rounded-2xl  p-8 mb-8 text-white">
+      <div class="w-full">
+        <div class="bg-black rounded-2xl p-14 md:p-20 mb-8 text-white">
           <div class="text-center">
-            <h1 class="text-5xl font-bold mb-2" style="color:black;">RedTeamSimmer</h1>
-            <p class="text-xl text-red-600 mb-6">Here is the UI you have always wanted for Atomic Red Team! </br> Adversary Emulation Platform.</p>
-            <div class="w-24 h-1 bg-gradient-to-r from-red-500 via-yellow-500 to-green-500 mx-auto rounded"></div>
+            <h1 class="text-6xl md:text-7xl font-bold mb-4 text-white"><span style="color: #de0039;">REDTEAM</span>SIMMER</h1>
+            <p class="text-xl md:text-2xl text-red-500 mb-8">Here is the UI you have always wanted for Atomic Red Team! </br> Adversary Emulation Platform.</p>
+            <div class="w-32 h-1 bg-gradient-to-r from-red-500 via-yellow-500 to-green-500 mx-auto rounded"></div>
           </div>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
-          <div class="bg-white rounded-xl shadow-lg p-6 border-t-4 border-indigo-500">
+          <div class="bg-white rounded-xl shadow-lg p-6 border border-gray-200">
             <div class="flex items-center gap-4 mb-4">
-           
+
               <div>
                 <h3 class="text-xl font-bold text-gray-800">BreachSimRange</h3>
                 <p class="text-indigo-600 font-semibold">Offensive Mindset. Defensive Impact.</p>
@@ -473,7 +588,7 @@
             <p class="text-gray-600 text-sm">Constant offensive cyber security operations, threat-led red teaming, and breach simulation exercises that expose your real security posture. We think like adversaries so your defenders can stay ahead. </p>
           </div>
 
-          <div class="bg-white rounded-xl shadow-lg p-6 border-t-4 border-red-500">
+          <div class="bg-white rounded-xl shadow-lg p-6 border border-gray-200">
             <div class="flex items-center gap-4 mb-4">
 
               <div>
@@ -490,7 +605,7 @@
             <i data-lucide="link" class="text-indigo-600"></i> Links and Resources
           </h3>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <a href="https://breachsimrange.io" target="_blank" class="flex items-center gap-3 p-4 bg-gray-50 rounded-lg hover:bg-indigo-50 transition border border-gray-200 hover:border-indigo-300">
+            <a href="https://breachsimrange.io" target="_blank" class="flex items-center gap-3 p-4 bg-white rounded-lg hover:bg-gray-50 transition border border-gray-200 hover:border-gray-300">
               <div class="w-10 h-10 bg-indigo-100 rounded-lg flex items-center justify-center">
                 <i data-lucide="globe" class="text-indigo-600"></i>
               </div>
@@ -499,8 +614,8 @@
                 <div class="text-sm text-gray-500">breachsimrange.io</div>
               </div>
             </a>
-            
-            <a href="https://github.com/breachsimrange/redteamsimmer" target="_blank" class="flex items-center gap-3 p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition border border-gray-200 hover:border-gray-400">
+
+            <a href="https://github.com/breachsimrange/redteamsimmer" target="_blank" class="flex items-center gap-3 p-4 bg-white rounded-lg hover:bg-gray-50 transition border border-gray-200 hover:border-gray-300">
               <div class="w-10 h-10 bg-gray-800 rounded-lg flex items-center justify-center">
                 <i data-lucide="github" class="text-white"></i>
               </div>
@@ -509,8 +624,8 @@
                 <div class="text-sm text-gray-500">Source Code and Issues</div>
               </div>
             </a>
-            
-            <a href="https://twitter.com/breachsimrange" target="_blank" class="flex items-center gap-3 p-4 bg-gray-50 rounded-lg hover:bg-blue-50 transition border border-gray-200 hover:border-blue-300">
+
+            <a href="https://twitter.com/breachsimrange" target="_blank" class="flex items-center gap-3 p-4 bg-white rounded-lg hover:bg-gray-50 transition border border-gray-200 hover:border-gray-300">
               <div class="w-10 h-10 bg-blue-400 rounded-lg flex items-center justify-center">
                 <i data-lucide="twitter" class="text-white"></i>
               </div>
@@ -519,8 +634,8 @@
                 <div class="text-sm text-gray-500">@breachsimrange</div>
               </div>
             </a>
-            
-            <a href="https://www.linkedin.com/company/breachsimrange" target="_blank" class="flex items-center gap-3 p-4 bg-gray-50 rounded-lg hover:bg-blue-50 transition border border-gray-200 hover:border-blue-400">
+
+            <a href="https://www.linkedin.com/company/breachsimrange" target="_blank" class="flex items-center gap-3 p-4 bg-white rounded-lg hover:bg-gray-50 transition border border-gray-200 hover:border-gray-300">
               <div class="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center">
                 <i data-lucide="linkedin" class="text-white"></i>
               </div>
@@ -550,10 +665,10 @@
           <h3 class="text-2xl font-bold text-gray-800 mb-6 flex items-center gap-2">
             <i data-lucide="users" class="text-green-600"></i> Contributors
           </h3>
-          
+
           <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
 
-            <div class="text-center p-6 bg-gray-50 rounded-xl border border-gray-200 hover:shadow-lg transition">
+            <div class="text-center p-6 bg-white rounded-xl border border-gray-200 hover:shadow-lg transition">
               <div class="font-bold text-gray-800 text-lg">Abhijith "Abx" B R</div>
               <div class="text-sm text-gray-500 mb-3">Author and Project Lead</div>
               <div class="flex justify-center gap-3">
@@ -573,25 +688,25 @@
           </div>
 
 
-          <div class="text-center p-6 border-2 border-dashed border-indigo-300 rounded-xl bg-indigo-50">
+          <div class="text-center p-6 border-2 border-dashed border-gray-300 rounded-xl bg-white">
             <p class="text-indigo-800 font-semibold text-lg mb-2">You Could Be Here!</p>
             <p class="text-gray-600 text-sm mb-4">Contribute code, docs, or ideas and join our contributors list.</p>
-            <a href="https://github.com/breachsimrange/redteamsimmer" target="_blank" 
+            <a href="https://github.com/breachsimrange/redteamsimmer" target="_blank"
                class="inline-flex items-center gap-2 px-5 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition font-semibold text-sm">
               <i data-lucide="github" class="w-4 h-4"></i> Contribute on GitHub
             </a>
           </div>
         </div>
-       
 
-        
-        <div class="bg-gradient-to-r from-red-50 to-orange-50 border-l-4 border-red-500 rounded-r-xl p-6">
+
+
+        <div class="bg-white border border-gray-200 rounded-xl p-6">
           <h3 class="text-lg font-bold text-red-800 mb-2 flex items-center gap-2">
             <i data-lucide="alert-triangle"></i> Disclaimer
           </h3>
           <p class="text-red-700 text-sm">
-            This tool is intended for authorized security testing and educational purposes only. 
-            Unauthorized access to computer systems is illegal. Always obtain proper authorization 
+            This tool is intended for authorized security testing and educational purposes only.
+            Unauthorized access to computer systems is illegal. Always obtain proper authorization
             before conducting any security assessments. The author is not responsible for misuse of this tool.
             </br>
 Atomic Red Team is an open-source project created and maintained by Red Canary. RedTeamSimmer just utilizes Atomics under the MIT License.
@@ -599,7 +714,7 @@ Atomic Red Team is an open-source project created and maintained by Red Canary. 
         </div>
 
         <div class="text-center mt-8 text-gray-500 text-sm">
-          <p>Version 1.0.1 | © 2026 RedTeamSimmer</p>
+          <p>Version 1.1.0 | © 2026 RedTeamSimmer</p>
           <p class="mt-1">Made with ❤️ for the security community.</p>
         </div>
       </div>
@@ -1640,13 +1755,246 @@ function showSection(section) {
   if (section === 'history') updateHistory();
   if (section === 'dashboard') updateDashboard();
   if (section === 'emulation') fetchEmulationPlans(); 
-  if (section === 'settings') loadUserInfo();
+  if (section === 'settings') { loadUserInfo(); aiLoadConfig(); }
+  if (section === 'ai') aiActivateSection();
 }
 
 function backToOperations() {
   if (opLogPollInterval) clearInterval(opLogPollInterval);
   showSection('operations');
 }
+
+// ============================================================================
+// AI ASSISTANT
+// ============================================================================
+let aiMessages = [];
+let aiBusy = false;
+let aiConfigLoaded = false;
+
+function aiEsc(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+function aiRenderText(text) {
+  // Escape, then render ```code``` fences and `inline` code; preserve newlines.
+  const parts = String(text || '').split(/```/);
+  let html = '';
+  parts.forEach((part, i) => {
+    if (i % 2 === 1) {
+      html += '<pre class="bg-gray-900 text-gray-100 rounded-lg p-3 my-2 overflow-x-auto text-sm"><code>' + aiEsc(part.replace(/^\w+\n/, '')) + '</code></pre>';
+    } else {
+      let e = aiEsc(part).replace(/`([^`]+)`/g, '<code class="bg-gray-200 rounded px-1">$1</code>');
+      html += e.replace(/\n/g, '<br>');
+    }
+  });
+  return html;
+}
+
+function aiAppendBubble(role, html, toolLog) {
+  const log = document.getElementById('ai-chat-log');
+  if (!log) return;
+  const wrap = document.createElement('div');
+  const isUser = role === 'user';
+  wrap.className = 'flex ' + (isUser ? 'justify-end' : 'justify-start');
+  let toolHtml = '';
+  if (toolLog && toolLog.length) {
+    const items = toolLog.map(t => {
+      let summary = '';
+      const r = t.result || {};
+      if (r.error) summary = '⚠ ' + aiEsc(r.error);
+      else if (typeof r.count === 'number') summary = r.count + ' result(s)';
+      else if (r.operation_id || r.operation) summary = 'operation ' + aiEsc(r.operation_id || r.operation);
+      else if (r.status) summary = aiEsc(r.status);
+      return '<li><span class="font-mono text-red-600">' + aiEsc(t.name) + '</span> ' + summary + '</li>';
+    }).join('');
+    toolHtml = '<details class="mt-2 text-xs text-gray-500"><summary class="cursor-pointer">⚙ ' + toolLog.length + ' action(s) taken</summary><ul class="list-disc ml-5 mt-1 space-y-1">' + items + '</ul></details>';
+  }
+  wrap.innerHTML =
+    '<div class="max-w-[80%] rounded-2xl px-4 py-3 ' +
+    (isUser ? 'bg-red-600 text-white' : 'bg-gray-100 text-gray-900 border border-gray-200') + '">' +
+    '<div class="leading-relaxed">' + html + '</div>' + toolHtml + '</div>';
+  log.appendChild(wrap);
+  log.scrollTop = log.scrollHeight;
+  return wrap;
+}
+
+function aiActivateSection() {
+  if (!aiConfigLoaded) aiLoadConfig();
+  const log = document.getElementById('ai-chat-log');
+  if (log && !log.children.length) {
+    aiAppendBubble('assistant', aiRenderText(
+      "Hi! I'm your RedTeamSimmer assistant. I can:\n" +
+      "• List and manage your agents\n" +
+      "• Find Atomic Red Team techniques to run\n" +
+      "• Execute tests on your agents (after you confirm)\n" +
+      "• Summarize operation results and task history\n\n" +
+      "What would you like to do?"
+    ));
+  }
+  const input = document.getElementById('ai-chat-input');
+  if (input) input.focus();
+  if (window.lucide) lucide.createIcons();
+}
+
+function aiQuickPrompt(text) {
+  const input = document.getElementById('ai-chat-input');
+  if (input) { input.value = text; input.focus(); }
+}
+
+function aiResetChat() {
+  aiMessages = [];
+  const log = document.getElementById('ai-chat-log');
+  if (log) log.innerHTML = '';
+  aiActivateSection();
+}
+
+async function aiSendMessage(ev) {
+  if (ev) ev.preventDefault();
+  if (aiBusy) return;
+  const input = document.getElementById('ai-chat-input');
+  const text = (input.value || '').trim();
+  if (!text) return;
+  input.value = '';
+
+  aiMessages.push({ role: 'user', content: text });
+  aiAppendBubble('user', aiRenderText(text));
+
+  aiBusy = true;
+  const sendBtn = document.getElementById('ai-send-btn');
+  if (sendBtn) sendBtn.disabled = true;
+  const thinking = aiAppendBubble('assistant', '<span class="text-gray-400">Thinking…</span>');
+
+  try {
+    const resp = await fetch('/api/ai/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ messages: aiMessages })
+    });
+    const data = await resp.json();
+    if (thinking) thinking.remove();
+    if (!resp.ok) {
+      aiAppendBubble('assistant', '<span class="text-red-600">' + aiEsc(data.error || ('Error ' + resp.status)) + '</span>');
+    } else {
+      const reply = data.reply || '(no response)';
+      aiMessages.push({ role: 'assistant', content: reply });
+      aiAppendBubble('assistant', aiRenderText(reply), data.tool_log);
+      // Refresh dependent views if the assistant changed state.
+      if ((data.tool_log || []).some(t => ['execute_tests', 'delete_agent', 'rename_agent'].includes(t.name))) {
+        lastAgentsHash = null;
+      }
+    }
+  } catch (e) {
+    if (thinking) thinking.remove();
+    aiAppendBubble('assistant', '<span class="text-red-600">Request failed: ' + aiEsc(e.message) + '</span>');
+  } finally {
+    aiBusy = false;
+    if (sendBtn) sendBtn.disabled = false;
+    if (window.lucide) lucide.createIcons();
+  }
+}
+
+// ---- AI configuration (Settings) ----
+async function aiLoadConfig() {
+  try {
+    const resp = await fetch('/api/ai/config');
+    if (!resp.ok) return;
+    const c = await resp.json();
+    aiConfigLoaded = true;
+    const prov = document.getElementById('ai-provider');
+    if (prov) prov.value = c.provider || 'anthropic';
+    const model = document.getElementById('ai-model');
+    if (model) model.value = c.model || '';
+    const cbu = document.getElementById('ai-custom-base-url');
+    if (cbu) cbu.value = c.custom_base_url || '';
+    const cm = document.getElementById('ai-custom-model');
+    if (cm) cm.value = c.custom_model || '';
+    setText('ai-anthropic-state', c.has_anthropic_key ? ('stored: ' + c.anthropic_key_preview) : 'not set');
+    setText('ai-openai-state', c.has_openai_key ? ('stored: ' + c.openai_key_preview) : 'not set');
+    setText('ai-custom-state', c.has_custom_key ? ('stored: ' + c.custom_key_preview) : 'not set');
+    aiProviderChanged();
+    // Update badge / unconfigured banner on the chat screen.
+    const anyKey = (c.provider === 'anthropic' && c.has_anthropic_key) ||
+                   (c.provider === 'openai' && c.has_openai_key) ||
+                   (c.provider === 'custom' && c.has_custom_key);
+    const badge = document.getElementById('ai-status-badge');
+    if (badge) {
+      badge.textContent = anyKey ? (c.provider + ' · ' + (c.model || (c.default_models && c.default_models[c.provider]) || c.custom_model || 'default')) : 'Not configured';
+      badge.className = 'text-sm px-3 py-1 rounded-full ' + (anyKey ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700');
+    }
+    const unconf = document.getElementById('ai-unconfigured');
+    if (unconf) unconf.classList.toggle('hidden', anyKey);
+  } catch (e) { /* ignore */ }
+}
+
+function setText(id, t) { const el = document.getElementById(id); if (el) el.textContent = t; }
+
+function aiProviderChanged() {
+  const prov = (document.getElementById('ai-provider') || {}).value || 'anthropic';
+  ['anthropic', 'openai', 'custom'].forEach(p => {
+    const el = document.getElementById('ai-key-' + p);
+    if (el) el.classList.toggle('hidden', p !== prov);
+  });
+}
+
+async function aiSaveConfig() {
+  const prov = document.getElementById('ai-provider').value;
+  const payload = {
+    provider: prov,
+    model: document.getElementById('ai-model').value.trim(),
+    custom_base_url: document.getElementById('ai-custom-base-url').value.trim(),
+    custom_model: document.getElementById('ai-custom-model').value.trim(),
+  };
+  const ak = document.getElementById('ai-anthropic-key').value.trim();
+  const ok = document.getElementById('ai-openai-key').value.trim();
+  const ck = document.getElementById('ai-custom-key').value.trim();
+  if (ak) payload.anthropic_key = ak;
+  if (ok) payload.openai_key = ok;
+  if (ck) payload.custom_key = ck;
+  const msg = document.getElementById('ai-config-msg');
+  msg.textContent = 'Saving…'; msg.className = 'text-sm text-gray-500';
+  try {
+    const resp = await fetch('/api/ai/config', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+    });
+    if (resp.ok) {
+      msg.textContent = 'Saved.'; msg.className = 'text-sm text-green-600';
+      ['ai-anthropic-key', 'ai-openai-key', 'ai-custom-key'].forEach(id => { document.getElementById(id).value = ''; });
+      aiLoadConfig();
+    } else {
+      const d = await resp.json();
+      msg.textContent = d.error || 'Save failed'; msg.className = 'text-sm text-red-600';
+    }
+  } catch (e) {
+    msg.textContent = 'Save failed: ' + e.message; msg.className = 'text-sm text-red-600';
+  }
+}
+
+async function aiTestConfig() {
+  const msg = document.getElementById('ai-config-msg');
+  msg.textContent = 'Testing… (save first if you just entered a key)'; msg.className = 'text-sm text-gray-500';
+  try {
+    const resp = await fetch('/api/ai/test', { method: 'POST' });
+    const d = await resp.json();
+    if (resp.ok && d.ok) {
+      msg.textContent = '✓ Connected to ' + d.model + (d.reply ? (' — "' + d.reply + '"') : '');
+      msg.className = 'text-sm text-green-600';
+    } else {
+      msg.textContent = '✗ ' + (d.error || 'Test failed'); msg.className = 'text-sm text-red-600';
+    }
+  } catch (e) {
+    msg.textContent = '✗ ' + e.message; msg.className = 'text-sm text-red-600';
+  }
+}
+
+// Enter to send, Shift+Enter for newline.
+document.addEventListener('keydown', function (e) {
+  if (e.target && e.target.id === 'ai-chat-input' && e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    aiSendMessage();
+  }
+});
 
 // ============================================================================
 // AGENTS
@@ -1819,6 +2167,32 @@ async function refreshMitreTacticOrder() {
   } catch (e) { /* keep static fallback */ }
 }
 
+let currentPlatform = 'windows';
+
+function platformChanged() {
+  const sel = document.getElementById('platform-select');
+  currentPlatform = (sel && sel.value) || 'windows';
+  // Reset current selections/plan state, then reload the catalog for the new platform.
+  if (typeof resetTestPlan === 'function') {
+    try { resetTestPlan(); } catch (e) {}
+  }
+  fetchTactics();
+}
+
+function syncPlatformSelector(available) {
+  const sel = document.getElementById('platform-select');
+  if (!sel) return;
+  // Disable platforms whose index files aren't present on the server.
+  if (Array.isArray(available) && available.length) {
+    Array.from(sel.options).forEach(opt => {
+      const ok = available.includes(opt.value);
+      opt.disabled = !ok;
+      opt.text = opt.text.replace(/ \(not installed\)$/, '') + (ok ? '' : ' (not installed)');
+    });
+  }
+  if (sel.value !== currentPlatform) sel.value = currentPlatform;
+}
+
 async function fetchTactics() {
   const container = document.getElementById('tactics-container');
   if (!container) return;
@@ -1827,8 +2201,9 @@ async function fetchTactics() {
   await refreshMitreTacticOrder();
 
   try {
-    const resp = await fetch('/api/techniques');
+    const resp = await fetch('/api/techniques?platform=' + encodeURIComponent(currentPlatform));
     const data = await resp.json();
+    syncPlatformSelector(data.available_platforms);
     // DEBUG: Log what the API returns
 console.log('=== API /api/techniques RESPONSE ===');
 console.log('Total tactics:', (data.tactics || []).length);
@@ -1848,7 +2223,7 @@ console.log('=== END DEBUG ===');
             <div>
               <h4 class="font-bold text-yellow-800">No Techniques Found</h4>
               <p class="text-yellow-700 text-sm mt-1">The Atomic Red Team index files may not be configured correctly.</p>
-              <p class="text-yellow-600 text-xs mt-2">Expected path: <code class="bg-yellow-100 px-1 rounded">atomic/atomics/Indexes/Indexes-Markdown/windows-index.md</code></p>
+              <p class="text-yellow-600 text-xs mt-2">Expected path: <code class="bg-yellow-100 px-1 rounded">atomic/atomics/Indexes/Indexes-Markdown/${currentPlatform}-index.md</code></p>
             </div>
           </div>
         </div>
@@ -1861,7 +2236,7 @@ console.log('=== END DEBUG ===');
 
     // MITRE ATT&CK v19 (April 2026): Defense Evasion was split into Stealth (TA0005)
     // and Defense Impairment (TA0112). Reconnaissance and Resource Development are
-    // intentionally omitted from the UI because no Windows atomics target them.
+    // intentionally omitted from the UI because no atomic tests target them.
     // Server provides canonical order via /api/mitre/tactics; this is a fallback
     // and gets overwritten at render time if the server response succeeds.
     let mitreTacticOrder = [
@@ -2192,7 +2567,7 @@ document.getElementById('send-plan-btn').onclick = async function () {
       const prereqResp = await fetch('/api/execute', {
         method: 'POST',
         headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({ agentIds, planName: (planName || 'plan') + '-prereqs', params, techniques: selectedTests, type: 'get_prereqs' })
+        body: JSON.stringify({ agentIds, planName: (planName || 'plan') + '-prereqs', params, techniques: selectedTests, type: 'get_prereqs', platform: currentPlatform })
       });
       const prereqData = await prereqResp.json();
       
@@ -2241,7 +2616,7 @@ document.getElementById('send-plan-btn').onclick = async function () {
     const resp = await fetch('/api/execute', {
       method: 'POST',
       headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({ agentIds, planName, params, techniques: selectedTests, type: 'execute' })
+      body: JSON.stringify({ agentIds, planName, params, techniques: selectedTests, type: 'execute', platform: currentPlatform })
     });
 
     if (!resp.ok) {
@@ -3226,6 +3601,32 @@ let emulationSelectedTests = new Set();
 let emulationPollInterval = null;
 let currentEmulationTaskId = null;
 let emulationOutputFilters = { stdout: true, stderr: true, agent: true };
+let currentEmulationPlatform = 'windows';
+
+// Platforms an emulation-plan test entry applies to (lowercased).
+// Mirrors the server: entries without a platforms field are Windows (legacy).
+function emulationEntryPlatforms(t) {
+  const pl = t && t.platforms;
+  if (Array.isArray(pl) && pl.length) return pl.map(p => String(p).toLowerCase());
+  return ['windows'];
+}
+
+// True if an agent's reported OS string is consistent with a target platform.
+function osMatchesPlatform(os, platform) {
+  const a = (os || '').toLowerCase();
+  if (!a) return true; // unknown OS: allow, operator chose the platform
+  if (platform === 'windows') return a.includes('win');
+  if (platform === 'linux') return a.includes('lin');
+  if (platform === 'macos') return a.includes('mac') || a.includes('darwin') || a.includes('osx');
+  return true;
+}
+
+// Which platforms this plan actually has tests for.
+function emulationPlanPlatforms(plan) {
+  const set = new Set();
+  (plan.AtomicTests || []).forEach(t => emulationEntryPlatforms(t).forEach(p => set.add(p)));
+  return set;
+}
 
 async function fetchEmulationPlans() {
   const grid = document.getElementById('emulation-plans-grid');
@@ -3286,9 +3687,10 @@ async function showEmulationPlanDetail(planId) {
     const plan = await resp.json();
     if (plan.error) { showNotifyModal('Error', plan.error); return; }
     currentEmulationPlan = plan;
-    emulationSelectedTests = new Set();
-    const tests = plan.AtomicTests || [];
-    tests.forEach((_, idx) => emulationSelectedTests.add(idx));
+    // Default to a platform the plan actually has tests for (prefer Windows).
+    const avail = emulationPlanPlatforms(plan);
+    currentEmulationPlatform = avail.has('windows') ? 'windows' : (avail.has('linux') ? 'linux' : 'windows');
+    selectEmulationTestsForPlatform();
     document.querySelectorAll('section[id$="-section"]').forEach(s => s.classList.add('hidden'));
     document.getElementById('emulation-detail-section').classList.remove('hidden');
     document.getElementById('emulation-detail-title').textContent = plan.name;
@@ -3298,12 +3700,56 @@ async function showEmulationPlanDetail(planId) {
   } catch (err) { showNotifyModal('Error', 'Failed to load: ' + err.message); }
 }
 
+// Reset the selected-test set to every entry matching the current platform.
+function selectEmulationTestsForPlatform() {
+  emulationSelectedTests = new Set();
+  const tests = (currentEmulationPlan && currentEmulationPlan.AtomicTests) || [];
+  tests.forEach((t, idx) => {
+    if (emulationEntryPlatforms(t).includes(currentEmulationPlatform)) emulationSelectedTests.add(idx);
+  });
+}
+
+// Target-platform selector changed on the emulation detail page.
+function emulationPlatformChanged(platform) {
+  if (!currentEmulationPlan) return;
+  currentEmulationPlatform = platform;
+  selectEmulationTestsForPlatform();
+  renderEmulationPlanDetail(currentEmulationPlan);
+  updateEmulationAgentTable();
+  if (window.lucide) lucide.createIcons();
+}
+
 function renderEmulationPlanDetail(plan) {
   const content = document.getElementById('emulation-detail-content');
   const tests = plan.AtomicTests || [];
   const stats = plan.coverage_stats || {};
   const aliases = plan.aliases || [];
   const imageUrl = plan.image_url || '/static/images/threat_actors/placeholder.jpeg';
+
+  // Platform-aware: how many tests this plan has per platform, and the subset
+  // for the currently selected target platform.
+  const planPlats = emulationPlanPlatforms(plan);
+  const platCount = p => tests.filter(t => emulationEntryPlatforms(t).includes(p)).length;
+  const platTests = tests.filter(t => emulationEntryPlatforms(t).includes(currentEmulationPlatform));
+  const platOpt = (val, label) => {
+    const n = platCount(val);
+    const dis = n === 0 ? 'disabled' : '';
+    const sel = currentEmulationPlatform === val ? 'selected' : '';
+    return `<option value="${val}" ${sel} ${dis}>${label}${n ? ' ('+n+' tests)' : ' (none)'}</option>`;
+  };
+  const platformSelector = `
+    <div class="bg-white rounded-xl shadow border border-gray-200 p-4 mb-6 flex items-center gap-4 flex-wrap">
+      <div class="flex items-center gap-2">
+        <i data-lucide="monitor" class="text-gray-600"></i>
+        <span class="font-semibold text-gray-800">Target Platform</span>
+      </div>
+      <select id="emulation-platform-select" onchange="emulationPlatformChanged(this.value)" class="border border-gray-300 rounded-lg px-3 py-2 text-sm font-semibold">
+        ${platOpt('windows','Windows')}
+        ${platOpt('linux','Linux')}
+        ${platOpt('macos','macOS')}
+      </select>
+      <span class="text-xs text-gray-500">Only ${currentEmulationPlatform} tests are listed and executed, and only agents running ${currentEmulationPlatform} can be selected.</span>
+    </div>`;
   
   content.innerHTML = `
     <div class="bg-gradient-to-br from-gray-900 to-gray-800 rounded-xl p-6 mb-6 text-white" style="background-color:black;">
@@ -3327,15 +3773,16 @@ function renderEmulationPlanDetail(plan) {
         </div>
       </div>
     </div>
+    ${platformSelector}
     <div class="bg-white rounded-xl shadow border border-gray-200 p-6 mb-6">
       <div class="flex justify-between items-center mb-4">
-        <h4 class="text-lg font-semibold text-gray-800">Atomic Tests by Tactic (${tests.length})</h4>
+        <h4 class="text-lg font-semibold text-gray-800">Atomic Tests by Tactic (${platTests.length} ${currentEmulationPlatform})</h4>
         <div class="flex gap-2">
           <button onclick="selectAllEmulationTests(true)" class="bg-blue-100 text-blue-700 px-3 py-1 rounded text-sm font-semibold hover:bg-blue-200">Select All</button>
           <button onclick="selectAllEmulationTests(false)" class="bg-gray-100 text-gray-700 px-3 py-1 rounded text-sm font-semibold hover:bg-gray-200">Deselect All</button>
           <button onclick="expandAllEmulationTactics(true)" class="bg-indigo-100 text-indigo-700 px-3 py-1 rounded text-sm font-semibold hover:bg-indigo-200">Expand All</button>
           <button onclick="expandAllEmulationTactics(false)" class="bg-gray-100 text-gray-700 px-3 py-1 rounded text-sm font-semibold hover:bg-gray-200">Collapse All</button>
-          <span class="text-sm text-gray-500 ml-2" id="emulation-selected-count">${tests.length} selected</span>
+          <span class="text-sm text-gray-500 ml-2" id="emulation-selected-count">${platTests.length} selected</span>
         </div>
       </div>
       <div id="emulation-tactics-container" class="space-y-3 max-h-[500px] overflow-y-auto"></div>
@@ -3389,7 +3836,12 @@ function renderEmulationTactics(tests) {
   const mitreTacticOrder = mitreCache.tactics.map(t => t.name);
 
   const tacticGroups = {};
+  let platMatches = 0;
   tests.forEach((test, idx) => {
+    // Only show entries for the currently selected target platform. idx stays
+    // the index into the FULL AtomicTests array, so selection/execution align.
+    if (!emulationEntryPlatforms(test).includes(currentEmulationPlatform)) return;
+    platMatches++;
     const techId = (test.Technique || '').toUpperCase();
     const tactic = getTacticNameForTechnique(techId) || 'Unknown';
     if (!tacticGroups[tactic]) tacticGroups[tactic] = { techniques: {} };
@@ -3398,6 +3850,10 @@ function renderEmulationTactics(tests) {
   });
 
   container.innerHTML = '';
+  if (platMatches === 0) {
+    container.innerHTML = `<div class="bg-yellow-50 border-l-4 border-yellow-500 p-4 rounded text-yellow-800 text-sm">This emulation plan has no <strong>${currentEmulationPlatform}</strong> tests. Switch the target platform, or pick a plan with ${currentEmulationPlatform} coverage.</div>`;
+    return;
+  }
   let tacticIdx = 0;
 
   mitreTacticOrder.forEach(tactic => {
@@ -3529,7 +3985,13 @@ async function updateEmulationAgentTable() {
       const { os, hostname, username } = agentInfo(a);
       const statusColor = a.status === 'online' ? 'text-green-600' : 'text-gray-400';
       const isOnline = a.status === 'online';
-      tbody.innerHTML += `<tr class="${isOnline ? '' : 'opacity-50'}"><td class="py-2 px-2"><input type="checkbox" class="emulation-agent-cb" data-agentid="${escapeHtml(a.id)}" ${isOnline ? '' : 'disabled'}></td><td class="py-2 px-2"><img src="${agentIconForOS(os)}" style="height:22px;vertical-align:middle;" /></td><td>${escapeHtml(a.id)}</td><td>${escapeHtml(hostname)}</td><td>${escapeHtml(username)}</td><td class="font-bold ${statusColor}">${escapeHtml(a.status)}</td><td>${a.last_seen ? a.last_seen.replace('T',' ').slice(0,19) : ""}</td></tr>`;
+      // Only agents running the selected target platform can be chosen, so Linux
+      // tests never get dispatched to a Windows agent (or vice versa).
+      const osOk = osMatchesPlatform(os, currentEmulationPlatform);
+      const selectable = isOnline && osOk;
+      const rowCls = selectable ? '' : 'opacity-50';
+      const osNote = (!osOk && isOnline) ? ` <span class="text-xs text-red-500">(not ${escapeHtml(currentEmulationPlatform)})</span>` : '';
+      tbody.innerHTML += `<tr class="${rowCls}"><td class="py-2 px-2"><input type="checkbox" class="emulation-agent-cb" data-agentid="${escapeHtml(a.id)}" ${selectable ? '' : 'disabled'} title="${selectable ? '' : (isOnline ? 'OS does not match target platform' : 'Agent offline')}"></td><td class="py-2 px-2"><img src="${agentIconForOS(os)}" style="height:22px;vertical-align:middle;" /></td><td>${escapeHtml(a.id)}</td><td>${escapeHtml(hostname)}${osNote}</td><td>${escapeHtml(username)}</td><td class="font-bold ${statusColor}">${escapeHtml(a.status)}</td><td>${a.last_seen ? a.last_seen.replace('T',' ').slice(0,19) : ""}</td></tr>`;
     });
   } catch (err) { console.error("Error updating emulation agent table:", err); }
 }
@@ -3566,6 +4028,7 @@ async function executeEmulationPlan() {
   const basePayload = {
     agentIds: selectedAgents,
     selectedTests: Array.from(emulationSelectedTests),
+    platform: currentEmulationPlatform,
   };
 
   // Restores the Execute button to its default state. Called on every exit path.

@@ -36,7 +36,10 @@
       "atomic_validated": true,
       "Command": "Invoke-AtomicTest T1134 -TestNumbers 1",
       "v19_tactic_short": "stealth",
-      "v19_tactic": "Stealth"
+      "v19_tactic": "Stealth",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 2,
@@ -44,7 +47,10 @@
       "TechniqueName": "Account Discovery: Local Account",
       "MitreReference": "APT41 used net commands to enumerate local administrator groups",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1087.001 -TestNumbers 1,2"
+      "Command": "Invoke-AtomicTest T1087.001 -TestNumbers 1,2",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 3,
@@ -52,7 +58,10 @@
       "TechniqueName": "Account Discovery: Domain Account",
       "MitreReference": "APT41 used net commands to enumerate domain administrator users",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1087.002 -TestNumbers 1,2"
+      "Command": "Invoke-AtomicTest T1087.002 -TestNumbers 1,2",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 4,
@@ -60,7 +69,10 @@
       "TechniqueName": "Account Manipulation: Additional Local or Domain Groups",
       "MitreReference": "APT41 added user accounts to User and Admin groups",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1098.007 -TestNumbers 1"
+      "Command": "Invoke-AtomicTest T1098.007 -TestNumbers 1",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 5,
@@ -68,7 +80,10 @@
       "TechniqueName": "Application Layer Protocol: Web Protocols",
       "MitreReference": "APT41 used HTTP to download payloads for CVE-2019-19781 and CVE-2020-10189 exploits",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1071.001 -TestNumbers 1,2"
+      "Command": "Invoke-AtomicTest T1071.001 -TestNumbers 1,2",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 6,
@@ -76,7 +91,10 @@
       "TechniqueName": "Application Layer Protocol: File Transfer Protocols",
       "MitreReference": "APT41 used exploit payloads that initiate download via FTP",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1071.002 -TestNumbers 1"
+      "Command": "Invoke-AtomicTest T1071.002 -TestNumbers 1",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 7,
@@ -84,7 +102,10 @@
       "TechniqueName": "Application Layer Protocol: DNS",
       "MitreReference": "APT41 used DNS for C2 communications",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1071.004 -TestNumbers 1"
+      "Command": "Invoke-AtomicTest T1071.004 -TestNumbers 1",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 8,
@@ -92,7 +113,10 @@
       "TechniqueName": "Archive Collected Data: Archive via Utility",
       "MitreReference": "APT41 created RAR archives and used makecab.exe for exfiltration",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1560.001 -TestNumbers 1,2"
+      "Command": "Invoke-AtomicTest T1560.001 -TestNumbers 1,2",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 9,
@@ -102,7 +126,10 @@
       "atomic_validated": true,
       "Command": "Invoke-AtomicTest T1197 -TestNumbers 1,2,3",
       "v19_tactic_short": "stealth",
-      "v19_tactic": "Stealth"
+      "v19_tactic": "Stealth",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 10,
@@ -110,7 +137,10 @@
       "TechniqueName": "Boot or Logon Autostart Execution: Registry Run Keys",
       "MitreReference": "APT41 created and modified startup files and added registry key for Cobalt Strike",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1547.001 -TestNumbers 1,2,3"
+      "Command": "Invoke-AtomicTest T1547.001 -TestNumbers 1,2,3",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 11,
@@ -118,7 +148,10 @@
       "TechniqueName": "Boot or Logon Initialization Scripts",
       "MitreReference": "APT41 used hidden shell script in /etc/rc.d/init.d for ADORE.XSEC backdoor",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1037 -TestNumbers 1"
+      "Command": "Invoke-AtomicTest T1037 -TestNumbers 1",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 12,
@@ -126,7 +159,10 @@
       "TechniqueName": "Brute Force",
       "MitreReference": "APT41 performed password brute-force attacks on local admin accounts",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1110 -TestNumbers 1,2"
+      "Command": "Invoke-AtomicTest T1110 -TestNumbers 1,2",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 13,
@@ -134,7 +170,10 @@
       "TechniqueName": "Command and Scripting Interpreter: PowerShell",
       "MitreReference": "APT41 leveraged PowerShell to deploy malware families",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1059.001 -TestNumbers 1,2,3"
+      "Command": "Invoke-AtomicTest T1059.001 -TestNumbers 1,2,3",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 14,
@@ -142,7 +181,10 @@
       "TechniqueName": "Command and Scripting Interpreter: Windows Command Shell",
       "MitreReference": "APT41 used cmd.exe /c to execute commands on remote machines",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1059.003 -TestNumbers 1,2"
+      "Command": "Invoke-AtomicTest T1059.003 -TestNumbers 1,2",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 15,
@@ -150,7 +192,10 @@
       "TechniqueName": "Command and Scripting Interpreter: Unix Shell",
       "MitreReference": "APT41 used Linux shell commands for system survey prior to CVE-2019-19871 exploitation",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1059.004 -TestNumbers 1,2"
+      "Command": "Invoke-AtomicTest T1059.004 -TestNumbers 1,2",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 16,
@@ -158,7 +203,10 @@
       "TechniqueName": "Command and Scripting Interpreter: JavaScript",
       "MitreReference": "APT41 deployed JScript web shells on compromised systems",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1059.007 -TestNumbers 1"
+      "Command": "Invoke-AtomicTest T1059.007 -TestNumbers 1",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 17,
@@ -166,7 +214,10 @@
       "TechniqueName": "Create Account: Local Account",
       "MitreReference": "APT41 created user accounts for persistence",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1136.001 -TestNumbers 1,2"
+      "Command": "Invoke-AtomicTest T1136.001 -TestNumbers 1,2",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 18,
@@ -174,7 +225,10 @@
       "TechniqueName": "Create or Modify System Process: Windows Service",
       "MitreReference": "APT41 modified legitimate Windows services and created StorSyncSvc for Cobalt Strike",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1543.003 -TestNumbers 1,2"
+      "Command": "Invoke-AtomicTest T1543.003 -TestNumbers 1,2",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 19,
@@ -182,7 +236,10 @@
       "TechniqueName": "Credentials from Password Stores",
       "MitreReference": "APT41 obtained plaintext and hashed passwords from databases",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1555 -TestNumbers 1"
+      "Command": "Invoke-AtomicTest T1555 -TestNumbers 1",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 20,
@@ -190,7 +247,10 @@
       "TechniqueName": "Credentials from Password Stores: Credentials from Web Browsers",
       "MitreReference": "APT41 used BrowserGhost to retrieve credentials from password stores",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1555.003 -TestNumbers 1,2"
+      "Command": "Invoke-AtomicTest T1555.003 -TestNumbers 1,2",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 21,
@@ -198,7 +258,10 @@
       "TechniqueName": "Data Encrypted for Impact",
       "MitreReference": "APT41 used Encryptor RaaS, Microsoft Bitlocker, and Jetico BestCrypt",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1486 -TestNumbers 1"
+      "Command": "Invoke-AtomicTest T1486 -TestNumbers 1",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 22,
@@ -206,7 +269,10 @@
       "TechniqueName": "Data from Local System",
       "MitreReference": "APT41 uploaded files and data from compromised hosts including PII",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1005 -TestNumbers 1,2"
+      "Command": "Invoke-AtomicTest T1005 -TestNumbers 1,2",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 23,
@@ -214,7 +280,10 @@
       "TechniqueName": "Data Staged: Local Data Staging",
       "MitreReference": "APT41 exported data from Oracle databases to local CSV files",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1074.001 -TestNumbers 1"
+      "Command": "Invoke-AtomicTest T1074.001 -TestNumbers 1",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 24,
@@ -222,7 +291,10 @@
       "TechniqueName": "Data Transfer Size Limits",
       "MitreReference": "APT41 divided payloads into fixed-size chunks to evade detection",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1030 -TestNumbers 1"
+      "Command": "Invoke-AtomicTest T1030 -TestNumbers 1",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 25,
@@ -232,7 +304,10 @@
       "atomic_validated": true,
       "Command": "Invoke-AtomicTest T1140 -TestNumbers 1,2",
       "v19_tactic_short": "stealth",
-      "v19_tactic": "Stealth"
+      "v19_tactic": "Stealth",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 26,
@@ -242,7 +317,10 @@
       "atomic_validated": true,
       "Command": "Invoke-AtomicTest T1484.001 -TestNumbers 1",
       "v19_tactic_short": "defense-impairment",
-      "v19_tactic": "Defense Impairment"
+      "v19_tactic": "Defense Impairment",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 27,
@@ -250,7 +328,10 @@
       "TechniqueName": "Encrypted Channel: Asymmetric Cryptography",
       "MitreReference": "APT41 DUST used HTTPS for command and control",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1573.002 -TestNumbers 1"
+      "Command": "Invoke-AtomicTest T1573.002 -TestNumbers 1",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 28,
@@ -258,7 +339,10 @@
       "TechniqueName": "Event Triggered Execution: Accessibility Features",
       "MitreReference": "APT41 leveraged sticky keys to establish persistence",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1546.008 -TestNumbers 1,2"
+      "Command": "Invoke-AtomicTest T1546.008 -TestNumbers 1,2",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 29,
@@ -268,7 +352,10 @@
       "atomic_validated": true,
       "Command": "Invoke-AtomicTest T1480.001 -TestNumbers 1",
       "v19_tactic_short": "stealth",
-      "v19_tactic": "Stealth"
+      "v19_tactic": "Stealth",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 30,
@@ -276,7 +363,10 @@
       "TechniqueName": "Exfiltration Over Alternative Protocol: Unencrypted Non-C2",
       "MitreReference": "APT41 exfiltrated via DNS lookups encoding data as subdomains",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1048.003 -TestNumbers 1"
+      "Command": "Invoke-AtomicTest T1048.003 -TestNumbers 1",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 31,
@@ -284,7 +374,10 @@
       "TechniqueName": "Exfiltration Over C2 Channel",
       "MitreReference": "APT41 used Cloudflare services C2 channels for data exfiltration",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1041 -TestNumbers 1"
+      "Command": "Invoke-AtomicTest T1041 -TestNumbers 1",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 32,
@@ -292,7 +385,10 @@
       "TechniqueName": "Exfiltration Over Web Service: Cloud Storage",
       "MitreReference": "APT41 DUST exfiltrated collected information to OneDrive",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1567.002 -TestNumbers 1"
+      "Command": "Invoke-AtomicTest T1567.002 -TestNumbers 1",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 33,
@@ -300,7 +396,10 @@
       "TechniqueName": "Exploit Public-Facing Application",
       "MitreReference": "APT41 exploited CVE-2020-10189, CVE-2019-19781, CVE-2021-26855, CVE-2021-44207, CVE-2021-44228",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1190 -TestNumbers 1"
+      "Command": "Invoke-AtomicTest T1190 -TestNumbers 1",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 34,
@@ -308,7 +407,10 @@
       "TechniqueName": "Exploitation for Client Execution",
       "MitreReference": "APT41 leveraged CVE-2012-0158, CVE-2015-1641, CVE-2017-0199, CVE-2017-11882, CVE-2019-3396",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1203 -TestNumbers 1"
+      "Command": "Invoke-AtomicTest T1203 -TestNumbers 1",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 35,
@@ -316,7 +418,10 @@
       "TechniqueName": "External Remote Services",
       "MitreReference": "APT41 compromised online billing/payment service using VPN access",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1133 -TestNumbers 1"
+      "Command": "Invoke-AtomicTest T1133 -TestNumbers 1",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 36,
@@ -324,7 +429,10 @@
       "TechniqueName": "Fallback Channels",
       "MitreReference": "APT41 used Steam community page as fallback mechanism for C2",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1008 -TestNumbers 1"
+      "Command": "Invoke-AtomicTest T1008 -TestNumbers 1",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 37,
@@ -332,7 +440,10 @@
       "TechniqueName": "File and Directory Discovery",
       "MitreReference": "APT41 executed file /bin/pwd on exploited victims",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1083 -TestNumbers 1,2"
+      "Command": "Invoke-AtomicTest T1083 -TestNumbers 1,2",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 38,
@@ -342,7 +453,10 @@
       "atomic_validated": true,
       "Command": "Invoke-AtomicTest T1574.001 -TestNumbers 1,2",
       "v19_tactic_short": "stealth",
-      "v19_tactic": "Stealth"
+      "v19_tactic": "Stealth",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 39,
@@ -352,7 +466,10 @@
       "atomic_validated": true,
       "Command": "Invoke-AtomicTest T1574.006 -TestNumbers 1",
       "v19_tactic_short": "stealth",
-      "v19_tactic": "Stealth"
+      "v19_tactic": "Stealth",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 40,
@@ -362,7 +479,10 @@
       "atomic_validated": true,
       "Command": "Invoke-AtomicTest T1070.001 -TestNumbers 1,2",
       "v19_tactic_short": "stealth",
-      "v19_tactic": "Stealth"
+      "v19_tactic": "Stealth",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 41,
@@ -372,7 +492,10 @@
       "atomic_validated": true,
       "Command": "Invoke-AtomicTest T1070.003 -TestNumbers 1,2",
       "v19_tactic_short": "stealth",
-      "v19_tactic": "Stealth"
+      "v19_tactic": "Stealth",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 42,
@@ -382,7 +505,10 @@
       "atomic_validated": true,
       "Command": "Invoke-AtomicTest T1070.004 -TestNumbers 1,2",
       "v19_tactic_short": "stealth",
-      "v19_tactic": "Stealth"
+      "v19_tactic": "Stealth",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 43,
@@ -390,7 +516,10 @@
       "TechniqueName": "Ingress Tool Transfer",
       "MitreReference": "APT41 used certutil to download tools including Cobalt Strike",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1105 -TestNumbers 1,2,3"
+      "Command": "Invoke-AtomicTest T1105 -TestNumbers 1,2,3",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 44,
@@ -398,7 +527,10 @@
       "TechniqueName": "Input Capture: Keylogging",
       "MitreReference": "APT41 used GEARSHIFT keylogger on target systems",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1056.001 -TestNumbers 1"
+      "Command": "Invoke-AtomicTest T1056.001 -TestNumbers 1",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 45,
@@ -406,7 +538,10 @@
       "TechniqueName": "Lateral Tool Transfer",
       "MitreReference": "APT41 uses remote shares to move and remotely execute payloads",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1570 -TestNumbers 1"
+      "Command": "Invoke-AtomicTest T1570 -TestNumbers 1",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 46,
@@ -416,7 +551,10 @@
       "atomic_validated": true,
       "Command": "Invoke-AtomicTest T1036.004 -TestNumbers 1",
       "v19_tactic_short": "stealth",
-      "v19_tactic": "Stealth"
+      "v19_tactic": "Stealth",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 47,
@@ -426,7 +564,10 @@
       "atomic_validated": true,
       "Command": "Invoke-AtomicTest T1036.005 -TestNumbers 1,2",
       "v19_tactic_short": "stealth",
-      "v19_tactic": "Stealth"
+      "v19_tactic": "Stealth",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 48,
@@ -436,7 +577,10 @@
       "atomic_validated": true,
       "Command": "Invoke-AtomicTest T1112 -TestNumbers 1,2",
       "v19_tactic_short": "defense-impairment",
-      "v19_tactic": "Defense Impairment"
+      "v19_tactic": "Defense Impairment",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 49,
@@ -444,7 +588,10 @@
       "TechniqueName": "Multi-Stage Channels",
       "MitreReference": "APT41 used storescyncsvc.dll BEACON backdoor to download secondary backdoor",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1104 -TestNumbers 1"
+      "Command": "Invoke-AtomicTest T1104 -TestNumbers 1",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 50,
@@ -452,7 +599,10 @@
       "TechniqueName": "Network Service Discovery",
       "MitreReference": "APT41 used WIDETONE malware to conduct port scans on specified subnets",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1046 -TestNumbers 1,2"
+      "Command": "Invoke-AtomicTest T1046 -TestNumbers 1,2",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 51,
@@ -460,7 +610,10 @@
       "TechniqueName": "Network Share Discovery",
       "MitreReference": "APT41 used net share command as part of network reconnaissance",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1135 -TestNumbers 1,2"
+      "Command": "Invoke-AtomicTest T1135 -TestNumbers 1,2",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 52,
@@ -470,7 +623,10 @@
       "atomic_validated": true,
       "Command": "Invoke-AtomicTest T1027 -TestNumbers 1,2",
       "v19_tactic_short": "stealth",
-      "v19_tactic": "Stealth"
+      "v19_tactic": "Stealth",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 53,
@@ -480,7 +636,10 @@
       "atomic_validated": true,
       "Command": "Invoke-AtomicTest T1027.002 -TestNumbers 1",
       "v19_tactic_short": "stealth",
-      "v19_tactic": "Stealth"
+      "v19_tactic": "Stealth",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 54,
@@ -488,7 +647,10 @@
       "TechniqueName": "Obtain Capabilities: Tool",
       "MitreReference": "APT41 obtained Mimikatz, pwdump, PowerSploit, and Windows Credential Editor",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1588.002 -TestNumbers 1"
+      "Command": "Invoke-AtomicTest T1588.002 -TestNumbers 1",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 55,
@@ -496,7 +658,10 @@
       "TechniqueName": "OS Credential Dumping: LSASS Memory",
       "MitreReference": "APT41 used hashdump, Mimikatz, Procdump, and Windows Credential Editor",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1003.001 -TestNumbers 1,2,3"
+      "Command": "Invoke-AtomicTest T1003.001 -TestNumbers 1,2,3",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 56,
@@ -504,7 +669,10 @@
       "TechniqueName": "OS Credential Dumping: Security Account Manager",
       "MitreReference": "APT41 extracted SAM data using reg save or volume shadow copies",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1003.002 -TestNumbers 1,2"
+      "Command": "Invoke-AtomicTest T1003.002 -TestNumbers 1,2",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 57,
@@ -512,7 +680,10 @@
       "TechniqueName": "OS Credential Dumping: NTDS",
       "MitreReference": "APT41 used ntdsutil to obtain copy of ntds.dit",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1003.003 -TestNumbers 1,2,3"
+      "Command": "Invoke-AtomicTest T1003.003 -TestNumbers 1,2,3",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 58,
@@ -520,7 +691,10 @@
       "TechniqueName": "Permission Groups Discovery",
       "MitreReference": "APT41 used net group commands to enumerate Windows groups",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1069 -TestNumbers 1"
+      "Command": "Invoke-AtomicTest T1069 -TestNumbers 1",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 59,
@@ -528,7 +702,10 @@
       "TechniqueName": "Phishing: Spearphishing Attachment",
       "MitreReference": "APT41 sent spearphishing with compiled HTML (.chm) files",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1566.001 -TestNumbers 1"
+      "Command": "Invoke-AtomicTest T1566.001 -TestNumbers 1",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 60,
@@ -538,7 +715,10 @@
       "atomic_validated": true,
       "Command": "Invoke-AtomicTest T1542.003 -TestNumbers 1",
       "v19_tactic_short": "stealth",
-      "v19_tactic": "Stealth"
+      "v19_tactic": "Stealth",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 61,
@@ -548,7 +728,10 @@
       "atomic_validated": true,
       "Command": "Invoke-AtomicTest T1055 -TestNumbers 1,2",
       "v19_tactic_short": "stealth",
-      "v19_tactic": "Stealth"
+      "v19_tactic": "Stealth",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 62,
@@ -556,7 +739,10 @@
       "TechniqueName": "Proxy",
       "MitreReference": "APT41 used CLASSFON to covertly proxy network communications",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1090 -TestNumbers 1"
+      "Command": "Invoke-AtomicTest T1090 -TestNumbers 1",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 63,
@@ -564,7 +750,10 @@
       "TechniqueName": "Query Registry",
       "MitreReference": "APT41 queried registry for RDP ports and network configurations",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1012 -TestNumbers 1,2"
+      "Command": "Invoke-AtomicTest T1012 -TestNumbers 1,2",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 64,
@@ -572,7 +761,10 @@
       "TechniqueName": "Remote Services: Remote Desktop Protocol",
       "MitreReference": "APT41 used RDP for lateral movement and exposed via NATBypass",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1021.001 -TestNumbers 1"
+      "Command": "Invoke-AtomicTest T1021.001 -TestNumbers 1",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 65,
@@ -580,7 +772,10 @@
       "TechniqueName": "Remote Services: SMB/Windows Admin Shares",
       "MitreReference": "APT41 transferred implants using Windows Admin Shares and SMB",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1021.002 -TestNumbers 1,2"
+      "Command": "Invoke-AtomicTest T1021.002 -TestNumbers 1,2",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 66,
@@ -588,7 +783,10 @@
       "TechniqueName": "Remote System Discovery",
       "MitreReference": "APT41 used MiPing to discover active systems",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1018 -TestNumbers 1,2"
+      "Command": "Invoke-AtomicTest T1018 -TestNumbers 1,2",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 67,
@@ -598,7 +796,10 @@
       "atomic_validated": true,
       "Command": "Invoke-AtomicTest T1014 -TestNumbers 1",
       "v19_tactic_short": "stealth",
-      "v19_tactic": "Stealth"
+      "v19_tactic": "Stealth",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 68,
@@ -606,7 +807,10 @@
       "TechniqueName": "Scheduled Task/Job: Scheduled Task",
       "MitreReference": "APT41 created scheduled tasks including Microsoft\\Windows\\PLA\\Server Manager Performance Monitor",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1053.005 -TestNumbers 1,2,3"
+      "Command": "Invoke-AtomicTest T1053.005 -TestNumbers 1,2,3",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 69,
@@ -614,7 +818,10 @@
       "TechniqueName": "Server Software Component: Web Shell",
       "MitreReference": "APT41 used ANTSWORD, BLUEBEAM, and JScript web shells",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1505.003 -TestNumbers 1"
+      "Command": "Invoke-AtomicTest T1505.003 -TestNumbers 1",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 70,
@@ -624,7 +831,10 @@
       "atomic_validated": true,
       "Command": "Invoke-AtomicTest T1553.002 -TestNumbers 1",
       "v19_tactic_short": "defense-impairment",
-      "v19_tactic": "Defense Impairment"
+      "v19_tactic": "Defense Impairment",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 71,
@@ -632,7 +842,10 @@
       "TechniqueName": "Supply Chain Compromise: Compromise Software Supply Chain",
       "MitreReference": "APT41 gained access to production environments to inject malicious code",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1195.002 -TestNumbers 1"
+      "Command": "Invoke-AtomicTest T1195.002 -TestNumbers 1",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 72,
@@ -642,7 +855,10 @@
       "atomic_validated": true,
       "Command": "Invoke-AtomicTest T1218.001 -TestNumbers 1",
       "v19_tactic_short": "stealth",
-      "v19_tactic": "Stealth"
+      "v19_tactic": "Stealth",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 73,
@@ -652,7 +868,10 @@
       "atomic_validated": true,
       "Command": "Invoke-AtomicTest T1218.011 -TestNumbers 1,2",
       "v19_tactic_short": "stealth",
-      "v19_tactic": "Stealth"
+      "v19_tactic": "Stealth",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 74,
@@ -660,7 +879,10 @@
       "TechniqueName": "System Information Discovery",
       "MitreReference": "APT41 used systeminfo and net config Workstation commands",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1082 -TestNumbers 1,2,3"
+      "Command": "Invoke-AtomicTest T1082 -TestNumbers 1,2,3",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 75,
@@ -668,7 +890,10 @@
       "TechniqueName": "System Network Configuration Discovery",
       "MitreReference": "APT41 collected MAC addresses and used Get-ADComputer for IP data",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1016 -TestNumbers 1,2"
+      "Command": "Invoke-AtomicTest T1016 -TestNumbers 1,2",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 76,
@@ -676,7 +901,10 @@
       "TechniqueName": "System Network Connections Discovery",
       "MitreReference": "APT41 enumerated IP addresses and used HIGHNOON to enumerate RDP sessions",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1049 -TestNumbers 1,2"
+      "Command": "Invoke-AtomicTest T1049 -TestNumbers 1,2",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 77,
@@ -684,7 +912,10 @@
       "TechniqueName": "System Owner/User Discovery",
       "MitreReference": "APT41 executed whoami including via WMIEXEC on remote machines",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1033 -TestNumbers 1,2"
+      "Command": "Invoke-AtomicTest T1033 -TestNumbers 1,2",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 78,
@@ -692,7 +923,10 @@
       "TechniqueName": "System Services: Service Execution",
       "MitreReference": "APT41 used svchost.exe and Net to execute Cobalt Strike BEACON loader",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1569.002 -TestNumbers 1,2"
+      "Command": "Invoke-AtomicTest T1569.002 -TestNumbers 1,2",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 79,
@@ -700,7 +934,10 @@
       "TechniqueName": "Use Alternate Authentication Material: Pass the Hash",
       "MitreReference": "APT41 used Mimikatz for lateral movement via captured password hashes",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1550.002 -TestNumbers 1"
+      "Command": "Invoke-AtomicTest T1550.002 -TestNumbers 1",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 80,
@@ -710,7 +947,10 @@
       "atomic_validated": true,
       "Command": "Invoke-AtomicTest T1078 -TestNumbers 1",
       "v19_tactic_short": "stealth",
-      "v19_tactic": "Stealth"
+      "v19_tactic": "Stealth",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 81,
@@ -718,7 +958,10 @@
       "TechniqueName": "Web Service: Dead Drop Resolver",
       "MitreReference": "APT41 used GitHub, Pastebin, and Microsoft TechNet for DDR C2",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1102.001 -TestNumbers 1"
+      "Command": "Invoke-AtomicTest T1102.001 -TestNumbers 1",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 82,
@@ -726,7 +969,10 @@
       "TechniqueName": "Windows Management Instrumentation",
       "MitreReference": "APT41 used WMI for command execution via WMIEXEC and persistence",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1047 -TestNumbers 1,2,3"
+      "Command": "Invoke-AtomicTest T1047 -TestNumbers 1,2,3",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 83,
@@ -738,7 +984,415 @@
       "v19_new": true,
       "v19_tactic_short": "defense-impairment",
       "v19_tactic": "Defense Impairment",
-      "attribution_source": "MITRE ATT&CK v19.1 (April 2026)"
+      "attribution_source": "MITRE ATT&CK v19.1 (April 2026)",
+      "platforms": [
+        "windows"
+      ]
+    },
+    {
+      "TestNumber": 84,
+      "Technique": "T1087.001",
+      "TechniqueName": "Account Discovery: Local Account",
+      "MitreReference": "APT41 operates cross-platform tooling on Linux (Winnti for Linux rootkit, Speculoos ELF backdoor, MESSAGETAP); Linux execution of a technique documented for APT41.",
+      "atomic_validated": true,
+      "Command": "Invoke-AtomicTest T1087.001 -TestNumbers 1,2,3",
+      "platforms": [
+        "linux"
+      ]
+    },
+    {
+      "TestNumber": 85,
+      "Technique": "T1087.002",
+      "TechniqueName": "Account Discovery: Domain Account",
+      "MitreReference": "APT41 operates cross-platform tooling on Linux (Winnti for Linux rootkit, Speculoos ELF backdoor, MESSAGETAP); Linux execution of a technique documented for APT41.",
+      "atomic_validated": true,
+      "Command": "Invoke-AtomicTest T1087.002 -TestNumbers 23,24",
+      "platforms": [
+        "linux"
+      ]
+    },
+    {
+      "TestNumber": 86,
+      "Technique": "T1071.001",
+      "TechniqueName": "Application Layer Protocol: Web Protocols",
+      "MitreReference": "APT41 operates cross-platform tooling on Linux (Winnti for Linux rootkit, Speculoos ELF backdoor, MESSAGETAP); Linux execution of a technique documented for APT41.",
+      "atomic_validated": true,
+      "Command": "Invoke-AtomicTest T1071.001 -TestNumbers 3",
+      "platforms": [
+        "linux"
+      ]
+    },
+    {
+      "TestNumber": 87,
+      "Technique": "T1560.001",
+      "TechniqueName": "Archive Collected Data: Archive via Utility",
+      "MitreReference": "APT41 operates cross-platform tooling on Linux (Winnti for Linux rootkit, Speculoos ELF backdoor, MESSAGETAP); Linux execution of a technique documented for APT41.",
+      "atomic_validated": true,
+      "Command": "Invoke-AtomicTest T1560.001 -TestNumbers 5,6,7",
+      "platforms": [
+        "linux"
+      ]
+    },
+    {
+      "TestNumber": 88,
+      "Technique": "T1059.004",
+      "TechniqueName": "Command and Scripting Interpreter: Unix Shell",
+      "MitreReference": "APT41 operates cross-platform tooling on Linux (Winnti for Linux rootkit, Speculoos ELF backdoor, MESSAGETAP); Linux execution of a technique documented for APT41.",
+      "atomic_validated": true,
+      "Command": "Invoke-AtomicTest T1059.004 -TestNumbers 1,2,3",
+      "platforms": [
+        "linux"
+      ]
+    },
+    {
+      "TestNumber": 89,
+      "Technique": "T1136.001",
+      "TechniqueName": "Create Account: Local Account",
+      "MitreReference": "APT41 operates cross-platform tooling on Linux (Winnti for Linux rootkit, Speculoos ELF backdoor, MESSAGETAP); Linux execution of a technique documented for APT41.",
+      "atomic_validated": true,
+      "Command": "Invoke-AtomicTest T1136.001 -TestNumbers 1,2,6",
+      "platforms": [
+        "linux"
+      ]
+    },
+    {
+      "TestNumber": 90,
+      "Technique": "T1555.003",
+      "TechniqueName": "Credentials from Password Stores: Credentials from Web Browsers",
+      "MitreReference": "APT41 operates cross-platform tooling on Linux (Winnti for Linux rootkit, Speculoos ELF backdoor, MESSAGETAP); Linux execution of a technique documented for APT41.",
+      "atomic_validated": true,
+      "Command": "Invoke-AtomicTest T1555.003 -TestNumbers 9",
+      "platforms": [
+        "linux"
+      ]
+    },
+    {
+      "TestNumber": 91,
+      "Technique": "T1486",
+      "TechniqueName": "Data Encrypted for Impact",
+      "MitreReference": "APT41 operates cross-platform tooling on Linux (Winnti for Linux rootkit, Speculoos ELF backdoor, MESSAGETAP); Linux execution of a technique documented for APT41.",
+      "atomic_validated": true,
+      "Command": "Invoke-AtomicTest T1486 -TestNumbers 1,2,3",
+      "platforms": [
+        "linux"
+      ]
+    },
+    {
+      "TestNumber": 92,
+      "Technique": "T1005",
+      "TechniqueName": "Data from Local System",
+      "MitreReference": "APT41 operates cross-platform tooling on Linux (Winnti for Linux rootkit, Speculoos ELF backdoor, MESSAGETAP); Linux execution of a technique documented for APT41.",
+      "atomic_validated": true,
+      "Command": "Invoke-AtomicTest T1005 -TestNumbers 2",
+      "platforms": [
+        "linux"
+      ]
+    },
+    {
+      "TestNumber": 93,
+      "Technique": "T1074.001",
+      "TechniqueName": "Data Staged: Local Data Staging",
+      "MitreReference": "APT41 operates cross-platform tooling on Linux (Winnti for Linux rootkit, Speculoos ELF backdoor, MESSAGETAP); Linux execution of a technique documented for APT41.",
+      "atomic_validated": true,
+      "Command": "Invoke-AtomicTest T1074.001 -TestNumbers 2",
+      "platforms": [
+        "linux"
+      ]
+    },
+    {
+      "TestNumber": 94,
+      "Technique": "T1030",
+      "TechniqueName": "Data Transfer Size Limits",
+      "MitreReference": "APT41 operates cross-platform tooling on Linux (Winnti for Linux rootkit, Speculoos ELF backdoor, MESSAGETAP); Linux execution of a technique documented for APT41.",
+      "atomic_validated": true,
+      "Command": "Invoke-AtomicTest T1030 -TestNumbers 1",
+      "platforms": [
+        "linux"
+      ]
+    },
+    {
+      "TestNumber": 95,
+      "Technique": "T1140",
+      "TechniqueName": "Deobfuscate/Decode Files or Information",
+      "MitreReference": "APT41 operates cross-platform tooling on Linux (Winnti for Linux rootkit, Speculoos ELF backdoor, MESSAGETAP); Linux execution of a technique documented for APT41.",
+      "atomic_validated": true,
+      "Command": "Invoke-AtomicTest T1140 -TestNumbers 3,4,5",
+      "platforms": [
+        "linux"
+      ],
+      "v19_tactic_short": "stealth",
+      "v19_tactic": "Stealth"
+    },
+    {
+      "TestNumber": 96,
+      "Technique": "T1048.003",
+      "TechniqueName": "Exfiltration Over Alternative Protocol: Unencrypted Non-C2",
+      "MitreReference": "APT41 operates cross-platform tooling on Linux (Winnti for Linux rootkit, Speculoos ELF backdoor, MESSAGETAP); Linux execution of a technique documented for APT41.",
+      "atomic_validated": true,
+      "Command": "Invoke-AtomicTest T1048.003 -TestNumbers 1,3,8",
+      "platforms": [
+        "linux"
+      ]
+    },
+    {
+      "TestNumber": 97,
+      "Technique": "T1567.002",
+      "TechniqueName": "Exfiltration Over Web Service: Cloud Storage",
+      "MitreReference": "APT41 operates cross-platform tooling on Linux (Winnti for Linux rootkit, Speculoos ELF backdoor, MESSAGETAP); Linux execution of a technique documented for APT41.",
+      "atomic_validated": true,
+      "Command": "Invoke-AtomicTest T1567.002 -TestNumbers 2",
+      "platforms": [
+        "linux"
+      ]
+    },
+    {
+      "TestNumber": 98,
+      "Technique": "T1083",
+      "TechniqueName": "File and Directory Discovery",
+      "MitreReference": "APT41 operates cross-platform tooling on Linux (Winnti for Linux rootkit, Speculoos ELF backdoor, MESSAGETAP); Linux execution of a technique documented for APT41.",
+      "atomic_validated": true,
+      "Command": "Invoke-AtomicTest T1083 -TestNumbers 3,4,8",
+      "platforms": [
+        "linux"
+      ]
+    },
+    {
+      "TestNumber": 99,
+      "Technique": "T1574.006",
+      "TechniqueName": "Hijack Execution Flow: Dynamic Linker Hijacking",
+      "MitreReference": "APT41 operates cross-platform tooling on Linux (Winnti for Linux rootkit, Speculoos ELF backdoor, MESSAGETAP); Linux execution of a technique documented for APT41.",
+      "atomic_validated": true,
+      "Command": "Invoke-AtomicTest T1574.006 -TestNumbers 1,2",
+      "platforms": [
+        "linux"
+      ],
+      "v19_tactic_short": "stealth",
+      "v19_tactic": "Stealth"
+    },
+    {
+      "TestNumber": 100,
+      "Technique": "T1070.003",
+      "TechniqueName": "Indicator Removal: Clear Command History",
+      "MitreReference": "APT41 operates cross-platform tooling on Linux (Winnti for Linux rootkit, Speculoos ELF backdoor, MESSAGETAP); Linux execution of a technique documented for APT41.",
+      "atomic_validated": true,
+      "Command": "Invoke-AtomicTest T1070.003 -TestNumbers 1,2,3",
+      "platforms": [
+        "linux"
+      ],
+      "v19_tactic_short": "stealth",
+      "v19_tactic": "Stealth"
+    },
+    {
+      "TestNumber": 101,
+      "Technique": "T1070.004",
+      "TechniqueName": "Indicator Removal: File Deletion",
+      "MitreReference": "APT41 operates cross-platform tooling on Linux (Winnti for Linux rootkit, Speculoos ELF backdoor, MESSAGETAP); Linux execution of a technique documented for APT41.",
+      "atomic_validated": true,
+      "Command": "Invoke-AtomicTest T1070.004 -TestNumbers 1,2,3",
+      "platforms": [
+        "linux"
+      ],
+      "v19_tactic_short": "stealth",
+      "v19_tactic": "Stealth"
+    },
+    {
+      "TestNumber": 102,
+      "Technique": "T1105",
+      "TechniqueName": "Ingress Tool Transfer",
+      "MitreReference": "APT41 operates cross-platform tooling on Linux (Winnti for Linux rootkit, Speculoos ELF backdoor, MESSAGETAP); Linux execution of a technique documented for APT41.",
+      "atomic_validated": true,
+      "Command": "Invoke-AtomicTest T1105 -TestNumbers 1,2,3",
+      "platforms": [
+        "linux"
+      ]
+    },
+    {
+      "TestNumber": 103,
+      "Technique": "T1056.001",
+      "TechniqueName": "Input Capture: Keylogging",
+      "MitreReference": "APT41 operates cross-platform tooling on Linux (Winnti for Linux rootkit, Speculoos ELF backdoor, MESSAGETAP); Linux execution of a technique documented for APT41.",
+      "atomic_validated": true,
+      "Command": "Invoke-AtomicTest T1056.001 -TestNumbers 2,3,4",
+      "platforms": [
+        "linux"
+      ]
+    },
+    {
+      "TestNumber": 104,
+      "Technique": "T1036.004",
+      "TechniqueName": "Masquerading: Masquerade Task or Service",
+      "MitreReference": "APT41 operates cross-platform tooling on Linux (Winnti for Linux rootkit, Speculoos ELF backdoor, MESSAGETAP); Linux execution of a technique documented for APT41.",
+      "atomic_validated": true,
+      "Command": "Invoke-AtomicTest T1036.004 -TestNumbers 3,4",
+      "platforms": [
+        "linux"
+      ],
+      "v19_tactic_short": "stealth",
+      "v19_tactic": "Stealth"
+    },
+    {
+      "TestNumber": 105,
+      "Technique": "T1036.005",
+      "TechniqueName": "Masquerading: Match Legitimate Resource Name",
+      "MitreReference": "APT41 operates cross-platform tooling on Linux (Winnti for Linux rootkit, Speculoos ELF backdoor, MESSAGETAP); Linux execution of a technique documented for APT41.",
+      "atomic_validated": true,
+      "Command": "Invoke-AtomicTest T1036.005 -TestNumbers 1",
+      "platforms": [
+        "linux"
+      ],
+      "v19_tactic_short": "stealth",
+      "v19_tactic": "Stealth"
+    },
+    {
+      "TestNumber": 106,
+      "Technique": "T1046",
+      "TechniqueName": "Network Service Discovery",
+      "MitreReference": "APT41 operates cross-platform tooling on Linux (Winnti for Linux rootkit, Speculoos ELF backdoor, MESSAGETAP); Linux execution of a technique documented for APT41.",
+      "atomic_validated": true,
+      "Command": "Invoke-AtomicTest T1046 -TestNumbers 1,2,12",
+      "platforms": [
+        "linux"
+      ]
+    },
+    {
+      "TestNumber": 107,
+      "Technique": "T1135",
+      "TechniqueName": "Network Share Discovery",
+      "MitreReference": "APT41 operates cross-platform tooling on Linux (Winnti for Linux rootkit, Speculoos ELF backdoor, MESSAGETAP); Linux execution of a technique documented for APT41.",
+      "atomic_validated": true,
+      "Command": "Invoke-AtomicTest T1135 -TestNumbers 2,3",
+      "platforms": [
+        "linux"
+      ]
+    },
+    {
+      "TestNumber": 108,
+      "Technique": "T1027",
+      "TechniqueName": "Obfuscated Files or Information",
+      "MitreReference": "APT41 operates cross-platform tooling on Linux (Winnti for Linux rootkit, Speculoos ELF backdoor, MESSAGETAP); Linux execution of a technique documented for APT41.",
+      "atomic_validated": true,
+      "Command": "Invoke-AtomicTest T1027 -TestNumbers 1",
+      "platforms": [
+        "linux"
+      ],
+      "v19_tactic_short": "stealth",
+      "v19_tactic": "Stealth"
+    },
+    {
+      "TestNumber": 109,
+      "Technique": "T1027.002",
+      "TechniqueName": "Obfuscated Files or Information: Software Packing",
+      "MitreReference": "APT41 operates cross-platform tooling on Linux (Winnti for Linux rootkit, Speculoos ELF backdoor, MESSAGETAP); Linux execution of a technique documented for APT41.",
+      "atomic_validated": true,
+      "Command": "Invoke-AtomicTest T1027.002 -TestNumbers 1,2",
+      "platforms": [
+        "linux"
+      ],
+      "v19_tactic_short": "stealth",
+      "v19_tactic": "Stealth"
+    },
+    {
+      "TestNumber": 110,
+      "Technique": "T1018",
+      "TechniqueName": "Remote System Discovery",
+      "MitreReference": "APT41 operates cross-platform tooling on Linux (Winnti for Linux rootkit, Speculoos ELF backdoor, MESSAGETAP); Linux execution of a technique documented for APT41.",
+      "atomic_validated": true,
+      "Command": "Invoke-AtomicTest T1018 -TestNumbers 6,7,12",
+      "platforms": [
+        "linux"
+      ]
+    },
+    {
+      "TestNumber": 111,
+      "Technique": "T1014",
+      "TechniqueName": "Rootkit",
+      "MitreReference": "APT41 operates cross-platform tooling on Linux (Winnti for Linux rootkit, Speculoos ELF backdoor, MESSAGETAP); Linux execution of a technique documented for APT41.",
+      "atomic_validated": true,
+      "Command": "Invoke-AtomicTest T1014 -TestNumbers 1,2,3",
+      "platforms": [
+        "linux"
+      ],
+      "v19_tactic_short": "stealth",
+      "v19_tactic": "Stealth"
+    },
+    {
+      "TestNumber": 112,
+      "Technique": "T1195.002",
+      "TechniqueName": "Supply Chain Compromise: Compromise Software Supply Chain",
+      "MitreReference": "APT41 operates cross-platform tooling on Linux (Winnti for Linux rootkit, Speculoos ELF backdoor, MESSAGETAP); Linux execution of a technique documented for APT41.",
+      "atomic_validated": true,
+      "Command": "Invoke-AtomicTest T1195.002 -TestNumbers 1",
+      "platforms": [
+        "linux"
+      ]
+    },
+    {
+      "TestNumber": 113,
+      "Technique": "T1082",
+      "TechniqueName": "System Information Discovery",
+      "MitreReference": "APT41 operates cross-platform tooling on Linux (Winnti for Linux rootkit, Speculoos ELF backdoor, MESSAGETAP); Linux execution of a technique documented for APT41.",
+      "atomic_validated": true,
+      "Command": "Invoke-AtomicTest T1082 -TestNumbers 3,4,5",
+      "platforms": [
+        "linux"
+      ]
+    },
+    {
+      "TestNumber": 114,
+      "Technique": "T1016",
+      "TechniqueName": "System Network Configuration Discovery",
+      "MitreReference": "APT41 operates cross-platform tooling on Linux (Winnti for Linux rootkit, Speculoos ELF backdoor, MESSAGETAP); Linux execution of a technique documented for APT41.",
+      "atomic_validated": true,
+      "Command": "Invoke-AtomicTest T1016 -TestNumbers 3",
+      "platforms": [
+        "linux"
+      ]
+    },
+    {
+      "TestNumber": 115,
+      "Technique": "T1049",
+      "TechniqueName": "System Network Connections Discovery",
+      "MitreReference": "APT41 operates cross-platform tooling on Linux (Winnti for Linux rootkit, Speculoos ELF backdoor, MESSAGETAP); Linux execution of a technique documented for APT41.",
+      "atomic_validated": true,
+      "Command": "Invoke-AtomicTest T1049 -TestNumbers 4,5,6",
+      "platforms": [
+        "linux"
+      ]
+    },
+    {
+      "TestNumber": 116,
+      "Technique": "T1033",
+      "TechniqueName": "System Owner/User Discovery",
+      "MitreReference": "APT41 operates cross-platform tooling on Linux (Winnti for Linux rootkit, Speculoos ELF backdoor, MESSAGETAP); Linux execution of a technique documented for APT41.",
+      "atomic_validated": true,
+      "Command": "Invoke-AtomicTest T1033 -TestNumbers 2",
+      "platforms": [
+        "linux"
+      ]
+    },
+    {
+      "TestNumber": 117,
+      "Technique": "T1569.002",
+      "TechniqueName": "System Services: Service Execution",
+      "MitreReference": "APT41 operates cross-platform tooling on Linux (Winnti for Linux rootkit, Speculoos ELF backdoor, MESSAGETAP); Linux execution of a technique documented for APT41.",
+      "atomic_validated": true,
+      "Command": "Invoke-AtomicTest T1569.002 -TestNumbers 3",
+      "platforms": [
+        "linux"
+      ]
+    },
+    {
+      "TestNumber": 118,
+      "Technique": "T1685",
+      "TechniqueName": "Disable or Modify Tools",
+      "MitreReference": "APT41 operates cross-platform tooling on Linux (Winnti for Linux rootkit, Speculoos ELF backdoor, MESSAGETAP); Linux execution of a technique documented for APT41.",
+      "atomic_validated": true,
+      "Command": "Invoke-AtomicTest T1685 -TestNumbers 2,3,4",
+      "platforms": [
+        "linux"
+      ],
+      "v19_tactic_short": "defense-impairment",
+      "v19_tactic": "Defense Impairment"
     }
   ],
   "coverage_stats": {
@@ -767,5 +1421,10 @@
     ],
     "aliases_refreshed": true,
     "source": "https://attack.mitre.org/groups/G0096/"
+  },
+  "linux_attribution": "APT41 operates cross-platform tooling on Linux (Winnti for Linux rootkit, Speculoos ELF backdoor, MESSAGETAP); Linux execution of a technique documented for APT41.",
+  "platform_coverage": {
+    "windows_tests": 83,
+    "linux_tests": 35
   }
 }

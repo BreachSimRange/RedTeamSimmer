@@ -31,7 +31,10 @@
       "TechniqueName": "Account Discovery: Domain Account",
       "MitreReference": "Wizard Spider used net group \"Domain admins\" /DOMAIN and Get-ADComputer",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1087.002 -TestNumbers 1,2"
+      "Command": "Invoke-AtomicTest T1087.002 -TestNumbers 1,2",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 2,
@@ -39,7 +42,10 @@
       "TechniqueName": "Adversary-in-the-Middle: LLMNR/NBT-NS Poisoning",
       "MitreReference": "Wizard Spider used Invoke-Inveigh PowerShell cmdlets for name service poisoning",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1557.001 -TestNumbers 1"
+      "Command": "Invoke-AtomicTest T1557.001 -TestNumbers 1",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 3,
@@ -47,7 +53,10 @@
       "TechniqueName": "Application Layer Protocol: Web Protocols",
       "MitreReference": "Wizard Spider used HTTP for network communications",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1071.001 -TestNumbers 1,2"
+      "Command": "Invoke-AtomicTest T1071.001 -TestNumbers 1,2",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 4,
@@ -55,7 +64,10 @@
       "TechniqueName": "Archive Collected Data: Archive via Utility",
       "MitreReference": "Wizard Spider archived data into ZIP files on compromised machines",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1560.001 -TestNumbers 1,2"
+      "Command": "Invoke-AtomicTest T1560.001 -TestNumbers 1,2",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 5,
@@ -65,7 +77,10 @@
       "atomic_validated": true,
       "Command": "Invoke-AtomicTest T1197 -TestNumbers 1,2,3",
       "v19_tactic_short": "stealth",
-      "v19_tactic": "Stealth"
+      "v19_tactic": "Stealth",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 6,
@@ -73,7 +88,10 @@
       "TechniqueName": "Boot or Logon Autostart Execution: Registry Run Keys",
       "MitreReference": "Wizard Spider established persistence via HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1547.001 -TestNumbers 1,2,3"
+      "Command": "Invoke-AtomicTest T1547.001 -TestNumbers 1,2,3",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 7,
@@ -81,7 +99,10 @@
       "TechniqueName": "Boot or Logon Autostart Execution: Winlogon Helper DLL",
       "MitreReference": "Wizard Spider established persistence using HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Winlogon",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1547.004 -TestNumbers 1"
+      "Command": "Invoke-AtomicTest T1547.004 -TestNumbers 1",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 8,
@@ -89,7 +110,10 @@
       "TechniqueName": "Command and Scripting Interpreter: PowerShell",
       "MitreReference": "Wizard Spider used macros to execute PowerShell for malware download and lateral movement",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1059.001 -TestNumbers 1,2,3"
+      "Command": "Invoke-AtomicTest T1059.001 -TestNumbers 1,2,3",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 9,
@@ -97,7 +121,10 @@
       "TechniqueName": "Command and Scripting Interpreter: Windows Command Shell",
       "MitreReference": "Wizard Spider used cmd.exe to execute commands on victim's machine",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1059.003 -TestNumbers 1,2"
+      "Command": "Invoke-AtomicTest T1059.003 -TestNumbers 1,2",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 10,
@@ -105,7 +132,10 @@
       "TechniqueName": "Create Account: Local Account",
       "MitreReference": "Wizard Spider created local administrator accounts for persistence",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1136.001 -TestNumbers 1,2"
+      "Command": "Invoke-AtomicTest T1136.001 -TestNumbers 1,2",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 11,
@@ -113,7 +143,10 @@
       "TechniqueName": "Create Account: Domain Account",
       "MitreReference": "Wizard Spider created new accounts within Active Directory",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1136.002 -TestNumbers 1"
+      "Command": "Invoke-AtomicTest T1136.002 -TestNumbers 1",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 12,
@@ -121,7 +154,10 @@
       "TechniqueName": "Create or Modify System Process: Windows Service",
       "MitreReference": "Wizard Spider installed TrickBot as service named ControlServiceA",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1543.003 -TestNumbers 1,2"
+      "Command": "Invoke-AtomicTest T1543.003 -TestNumbers 1,2",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 13,
@@ -129,7 +165,10 @@
       "TechniqueName": "Credentials from Password Stores: Windows Credential Manager",
       "MitreReference": "Wizard Spider used Invoke-WCMDump to enumerate Windows Credential Manager",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1555.004 -TestNumbers 1"
+      "Command": "Invoke-AtomicTest T1555.004 -TestNumbers 1",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 14,
@@ -137,7 +176,10 @@
       "TechniqueName": "Data from Local System",
       "MitreReference": "Wizard Spider collected data from compromised hosts prior to exfiltration",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1005 -TestNumbers 1,2"
+      "Command": "Invoke-AtomicTest T1005 -TestNumbers 1,2",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 15,
@@ -145,7 +187,10 @@
       "TechniqueName": "Data Staged: Local Data Staging",
       "MitreReference": "Wizard Spider staged ZIP files in C:\\PerfLogs\\1\\ and C:\\User\\1\\",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1074.001 -TestNumbers 1"
+      "Command": "Invoke-AtomicTest T1074.001 -TestNumbers 1",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 16,
@@ -153,7 +198,10 @@
       "TechniqueName": "Exfiltration Over Alternative Protocol: Unencrypted Non-C2",
       "MitreReference": "Wizard Spider exfiltrated victim information using FTP",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1048.003 -TestNumbers 1"
+      "Command": "Invoke-AtomicTest T1048.003 -TestNumbers 1",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 17,
@@ -161,7 +209,10 @@
       "TechniqueName": "Exfiltration Over C2 Channel",
       "MitreReference": "Wizard Spider exfiltrated domain credentials and network enumeration over C2",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1041 -TestNumbers 1"
+      "Command": "Invoke-AtomicTest T1041 -TestNumbers 1",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 18,
@@ -169,7 +220,10 @@
       "TechniqueName": "Exfiltration Over Web Service: Cloud Storage",
       "MitreReference": "Wizard Spider exfiltrated stolen data to various cloud storage providers",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1567.002 -TestNumbers 1"
+      "Command": "Invoke-AtomicTest T1567.002 -TestNumbers 1",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 19,
@@ -177,7 +231,10 @@
       "TechniqueName": "Exploitation of Remote Services",
       "MitreReference": "Wizard Spider exploited Zerologon (CVE-2020-1472) and EternalBlue (MS17-010)",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1210 -TestNumbers 1"
+      "Command": "Invoke-AtomicTest T1210 -TestNumbers 1",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 20,
@@ -185,7 +242,10 @@
       "TechniqueName": "External Remote Services",
       "MitreReference": "Wizard Spider accessed victim networks using stolen VPN credentials",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1133 -TestNumbers 1"
+      "Command": "Invoke-AtomicTest T1133 -TestNumbers 1",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 21,
@@ -195,7 +255,10 @@
       "atomic_validated": true,
       "Command": "Invoke-AtomicTest T1222.001 -TestNumbers 1,2",
       "v19_tactic_short": "defense-impairment",
-      "v19_tactic": "Defense Impairment"
+      "v19_tactic": "Defense Impairment",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 22,
@@ -203,7 +266,10 @@
       "TechniqueName": "Impair Defenses: Disable or Modify Tools",
       "MitreReference": "Wizard Spider shut down or uninstalled security applications",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1562.001 -TestNumbers 1,2,3"
+      "Command": "Invoke-AtomicTest T1562.001 -TestNumbers 1,2,3",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 23,
@@ -213,7 +279,10 @@
       "atomic_validated": true,
       "Command": "Invoke-AtomicTest T1070.004 -TestNumbers 1,2",
       "v19_tactic_short": "stealth",
-      "v19_tactic": "Stealth"
+      "v19_tactic": "Stealth",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 24,
@@ -221,7 +290,10 @@
       "TechniqueName": "Ingress Tool Transfer",
       "MitreReference": "Wizard Spider transferred malicious payloads such as ransomware",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1105 -TestNumbers 1,2"
+      "Command": "Invoke-AtomicTest T1105 -TestNumbers 1,2",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 25,
@@ -229,7 +301,10 @@
       "TechniqueName": "Inhibit System Recovery",
       "MitreReference": "Wizard Spider used WMIC and vssadmin to delete volume shadow copies",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1490 -TestNumbers 1,2,3"
+      "Command": "Invoke-AtomicTest T1490 -TestNumbers 1,2,3",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 26,
@@ -237,7 +312,10 @@
       "TechniqueName": "Lateral Tool Transfer",
       "MitreReference": "Wizard Spider used stolen credentials to copy tools into %TEMP% of domain controllers",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1570 -TestNumbers 1"
+      "Command": "Invoke-AtomicTest T1570 -TestNumbers 1",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 27,
@@ -247,7 +325,10 @@
       "atomic_validated": true,
       "Command": "Invoke-AtomicTest T1036.004 -TestNumbers 1",
       "v19_tactic_short": "stealth",
-      "v19_tactic": "Stealth"
+      "v19_tactic": "Stealth",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 28,
@@ -257,7 +338,10 @@
       "atomic_validated": true,
       "Command": "Invoke-AtomicTest T1112 -TestNumbers 1,2",
       "v19_tactic_short": "defense-impairment",
-      "v19_tactic": "Defense Impairment"
+      "v19_tactic": "Defense Impairment",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 29,
@@ -265,7 +349,10 @@
       "TechniqueName": "Network Share Discovery",
       "MitreReference": "Wizard Spider used 'net view' to locate mapped network shares",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1135 -TestNumbers 1,2"
+      "Command": "Invoke-AtomicTest T1135 -TestNumbers 1,2",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 30,
@@ -275,7 +362,10 @@
       "atomic_validated": true,
       "Command": "Invoke-AtomicTest T1027.010 -TestNumbers 1,2",
       "v19_tactic_short": "stealth",
-      "v19_tactic": "Stealth"
+      "v19_tactic": "Stealth",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 31,
@@ -283,7 +373,10 @@
       "TechniqueName": "OS Credential Dumping: LSASS Memory",
       "MitreReference": "Wizard Spider dumped lsass.exe memory with LaZagne tool",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1003.001 -TestNumbers 1,2,3"
+      "Command": "Invoke-AtomicTest T1003.001 -TestNumbers 1,2,3",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 32,
@@ -291,7 +384,10 @@
       "TechniqueName": "OS Credential Dumping: Security Account Manager",
       "MitreReference": "Wizard Spider acquired credentials from SAM/SECURITY registry hives",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1003.002 -TestNumbers 1,2"
+      "Command": "Invoke-AtomicTest T1003.002 -TestNumbers 1,2",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 33,
@@ -299,7 +395,10 @@
       "TechniqueName": "OS Credential Dumping: NTDS",
       "MitreReference": "Wizard Spider exported ntds.dit Active Directory database using ntdsutil",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1003.003 -TestNumbers 1,2,3"
+      "Command": "Invoke-AtomicTest T1003.003 -TestNumbers 1,2,3",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 34,
@@ -307,7 +406,10 @@
       "TechniqueName": "Phishing: Spearphishing Attachment",
       "MitreReference": "Wizard Spider used spearphishing with macros to deliver Emotet, TrickBot, Bazar",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1566.001 -TestNumbers 1"
+      "Command": "Invoke-AtomicTest T1566.001 -TestNumbers 1",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 35,
@@ -315,7 +417,10 @@
       "TechniqueName": "Phishing: Spearphishing Link",
       "MitreReference": "Wizard Spider sent phishing emails with links to actor-controlled Google Drive documents",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1566.002 -TestNumbers 1"
+      "Command": "Invoke-AtomicTest T1566.002 -TestNumbers 1",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 36,
@@ -325,7 +430,10 @@
       "atomic_validated": true,
       "Command": "Invoke-AtomicTest T1055 -TestNumbers 1,2",
       "v19_tactic_short": "stealth",
-      "v19_tactic": "Stealth"
+      "v19_tactic": "Stealth",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 37,
@@ -335,7 +443,10 @@
       "atomic_validated": true,
       "Command": "Invoke-AtomicTest T1055.001 -TestNumbers 1,2",
       "v19_tactic_short": "stealth",
-      "v19_tactic": "Stealth"
+      "v19_tactic": "Stealth",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 38,
@@ -343,7 +454,10 @@
       "TechniqueName": "Remote Services: Remote Desktop Protocol",
       "MitreReference": "Wizard Spider used RDP for lateral movement and interactive ransomware deployment",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1021.001 -TestNumbers 1"
+      "Command": "Invoke-AtomicTest T1021.001 -TestNumbers 1",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 39,
@@ -351,7 +465,10 @@
       "TechniqueName": "Remote Services: SMB/Windows Admin Shares",
       "MitreReference": "Wizard Spider used SMB to drop Cobalt Strike Beacon on domain controllers",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1021.002 -TestNumbers 1,2"
+      "Command": "Invoke-AtomicTest T1021.002 -TestNumbers 1,2",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 40,
@@ -359,7 +476,10 @@
       "TechniqueName": "Remote Services: Windows Remote Management",
       "MitreReference": "Wizard Spider used WinRM to move laterally through victim network",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1021.006 -TestNumbers 1"
+      "Command": "Invoke-AtomicTest T1021.006 -TestNumbers 1",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 41,
@@ -367,7 +487,10 @@
       "TechniqueName": "Remote System Discovery",
       "MitreReference": "Wizard Spider used AdFind, nltest/dclist, and Get-DataInfo.ps1 to enumerate domain computers",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1018 -TestNumbers 1,2,3"
+      "Command": "Invoke-AtomicTest T1018 -TestNumbers 1,2,3",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 42,
@@ -375,7 +498,10 @@
       "TechniqueName": "Scheduled Task/Job: Scheduled Task",
       "MitreReference": "Wizard Spider used scheduled tasks to establish persistence for TrickBot",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1053.005 -TestNumbers 1,2,3"
+      "Command": "Invoke-AtomicTest T1053.005 -TestNumbers 1,2,3",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 43,
@@ -383,7 +509,10 @@
       "TechniqueName": "Service Stop",
       "MitreReference": "Wizard Spider used taskkill.exe and net.exe to stop backup, catalog, cloud services",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1489 -TestNumbers 1,2"
+      "Command": "Invoke-AtomicTest T1489 -TestNumbers 1,2",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 44,
@@ -391,7 +520,10 @@
       "TechniqueName": "Software Discovery: Security Software Discovery",
       "MitreReference": "Wizard Spider used WMI to identify anti-virus products on victim machine",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1518.001 -TestNumbers 1,2"
+      "Command": "Invoke-AtomicTest T1518.001 -TestNumbers 1,2",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 45,
@@ -399,7 +531,10 @@
       "TechniqueName": "Software Discovery: Backup Software Discovery",
       "MitreReference": "Wizard Spider used Get-DataInfo.ps1 to collect installed backup software information",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1518.002 -TestNumbers 1"
+      "Command": "Invoke-AtomicTest T1518.002 -TestNumbers 1",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 46,
@@ -407,7 +542,10 @@
       "TechniqueName": "Steal or Forge Kerberos Tickets: Kerberoasting",
       "MitreReference": "Wizard Spider used Rubeus, MimiKatz Kerberos module, and Invoke-Kerberoast to steal AES hashes",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1558.003 -TestNumbers 1,2"
+      "Command": "Invoke-AtomicTest T1558.003 -TestNumbers 1,2",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 47,
@@ -417,7 +555,10 @@
       "atomic_validated": true,
       "Command": "Invoke-AtomicTest T1553.002 -TestNumbers 1",
       "v19_tactic_short": "defense-impairment",
-      "v19_tactic": "Defense Impairment"
+      "v19_tactic": "Defense Impairment",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 48,
@@ -427,7 +568,10 @@
       "atomic_validated": true,
       "Command": "Invoke-AtomicTest T1218.011 -TestNumbers 1,2",
       "v19_tactic_short": "stealth",
-      "v19_tactic": "Stealth"
+      "v19_tactic": "Stealth",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 49,
@@ -435,7 +579,10 @@
       "TechniqueName": "System Information Discovery",
       "MitreReference": "Wizard Spider used Systeminfo and Get-ADComputer to collect host information",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1082 -TestNumbers 1,2,3"
+      "Command": "Invoke-AtomicTest T1082 -TestNumbers 1,2,3",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 50,
@@ -443,7 +590,10 @@
       "TechniqueName": "System Network Configuration Discovery",
       "MitreReference": "Wizard Spider used ipconfig and Get-ADComputer to collect IP address data",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1016 -TestNumbers 1,2"
+      "Command": "Invoke-AtomicTest T1016 -TestNumbers 1,2",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 51,
@@ -451,7 +601,10 @@
       "TechniqueName": "System Owner/User Discovery",
       "MitreReference": "Wizard Spider used 'whoami' to identify local user and privileges",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1033 -TestNumbers 1,2"
+      "Command": "Invoke-AtomicTest T1033 -TestNumbers 1,2",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 52,
@@ -459,7 +612,10 @@
       "TechniqueName": "System Services: Service Execution",
       "MitreReference": "Wizard Spider used services.exe and PsExec batch scripts for lateral movement",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1569.002 -TestNumbers 1,2"
+      "Command": "Invoke-AtomicTest T1569.002 -TestNumbers 1,2",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 53,
@@ -467,7 +623,10 @@
       "TechniqueName": "Unsecured Credentials: Group Policy Preferences",
       "MitreReference": "Wizard Spider used Get-GPPPassword and Find-GPOPassword to find unsecured credentials",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1552.006 -TestNumbers 1"
+      "Command": "Invoke-AtomicTest T1552.006 -TestNumbers 1",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 54,
@@ -475,7 +634,10 @@
       "TechniqueName": "Use Alternate Authentication Material: Pass the Hash",
       "MitreReference": "Wizard Spider used Invoke-SMBExec for pass-the-hash lateral movement",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1550.002 -TestNumbers 1,2"
+      "Command": "Invoke-AtomicTest T1550.002 -TestNumbers 1,2",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 55,
@@ -483,7 +645,10 @@
       "TechniqueName": "User Execution: Malicious Link",
       "MitreReference": "Wizard Spider lured victims into clicking malicious links via spearphishing",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1204.001 -TestNumbers 1"
+      "Command": "Invoke-AtomicTest T1204.001 -TestNumbers 1",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 56,
@@ -491,7 +656,10 @@
       "TechniqueName": "User Execution: Malicious File",
       "MitreReference": "Wizard Spider lured victims to execute malware via spearphishing attachments with macros",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1204.002 -TestNumbers 1,2"
+      "Command": "Invoke-AtomicTest T1204.002 -TestNumbers 1,2",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 57,
@@ -501,7 +669,10 @@
       "atomic_validated": true,
       "Command": "Invoke-AtomicTest T1078 -TestNumbers 1",
       "v19_tactic_short": "stealth",
-      "v19_tactic": "Stealth"
+      "v19_tactic": "Stealth",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 58,
@@ -511,7 +682,10 @@
       "atomic_validated": true,
       "Command": "Invoke-AtomicTest T1078.002 -TestNumbers 1",
       "v19_tactic_short": "stealth",
-      "v19_tactic": "Stealth"
+      "v19_tactic": "Stealth",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 59,
@@ -519,7 +693,10 @@
       "TechniqueName": "Windows Management Instrumentation",
       "MitreReference": "Wizard Spider used WMI and LDAP queries for discovery and lateral movement with WMIC batch scripts",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1047 -TestNumbers 1,2,3"
+      "Command": "Invoke-AtomicTest T1047 -TestNumbers 1,2,3",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 60,
@@ -531,7 +708,260 @@
       "v19_new": true,
       "v19_tactic_short": "defense-impairment",
       "v19_tactic": "Defense Impairment",
-      "attribution_source": "MITRE ATT&CK v19.1 (April 2026)"
+      "attribution_source": "MITRE ATT&CK v19.1 (April 2026)",
+      "platforms": [
+        "windows"
+      ]
+    },
+    {
+      "TestNumber": 61,
+      "Technique": "T1087.002",
+      "TechniqueName": "Account Discovery: Domain Account",
+      "MitreReference": "Wizard Spider deploys Linux and ESXi ransomware (Conti and Ryuk Linux encryptors) and the Anchor_Linux backdoor; Linux execution of a technique documented for Wizard Spider.",
+      "atomic_validated": true,
+      "Command": "Invoke-AtomicTest T1087.002 -TestNumbers 23,24",
+      "platforms": [
+        "linux"
+      ]
+    },
+    {
+      "TestNumber": 62,
+      "Technique": "T1071.001",
+      "TechniqueName": "Application Layer Protocol: Web Protocols",
+      "MitreReference": "Wizard Spider deploys Linux and ESXi ransomware (Conti and Ryuk Linux encryptors) and the Anchor_Linux backdoor; Linux execution of a technique documented for Wizard Spider.",
+      "atomic_validated": true,
+      "Command": "Invoke-AtomicTest T1071.001 -TestNumbers 3",
+      "platforms": [
+        "linux"
+      ]
+    },
+    {
+      "TestNumber": 63,
+      "Technique": "T1560.001",
+      "TechniqueName": "Archive Collected Data: Archive via Utility",
+      "MitreReference": "Wizard Spider deploys Linux and ESXi ransomware (Conti and Ryuk Linux encryptors) and the Anchor_Linux backdoor; Linux execution of a technique documented for Wizard Spider.",
+      "atomic_validated": true,
+      "Command": "Invoke-AtomicTest T1560.001 -TestNumbers 5,6,7",
+      "platforms": [
+        "linux"
+      ]
+    },
+    {
+      "TestNumber": 64,
+      "Technique": "T1136.001",
+      "TechniqueName": "Create Account: Local Account",
+      "MitreReference": "Wizard Spider deploys Linux and ESXi ransomware (Conti and Ryuk Linux encryptors) and the Anchor_Linux backdoor; Linux execution of a technique documented for Wizard Spider.",
+      "atomic_validated": true,
+      "Command": "Invoke-AtomicTest T1136.001 -TestNumbers 1,2,6",
+      "platforms": [
+        "linux"
+      ]
+    },
+    {
+      "TestNumber": 65,
+      "Technique": "T1136.002",
+      "TechniqueName": "Create Account: Domain Account",
+      "MitreReference": "Wizard Spider deploys Linux and ESXi ransomware (Conti and Ryuk Linux encryptors) and the Anchor_Linux backdoor; Linux execution of a technique documented for Wizard Spider.",
+      "atomic_validated": true,
+      "Command": "Invoke-AtomicTest T1136.002 -TestNumbers 4,5",
+      "platforms": [
+        "linux"
+      ]
+    },
+    {
+      "TestNumber": 66,
+      "Technique": "T1005",
+      "TechniqueName": "Data from Local System",
+      "MitreReference": "Wizard Spider deploys Linux and ESXi ransomware (Conti and Ryuk Linux encryptors) and the Anchor_Linux backdoor; Linux execution of a technique documented for Wizard Spider.",
+      "atomic_validated": true,
+      "Command": "Invoke-AtomicTest T1005 -TestNumbers 2",
+      "platforms": [
+        "linux"
+      ]
+    },
+    {
+      "TestNumber": 67,
+      "Technique": "T1074.001",
+      "TechniqueName": "Data Staged: Local Data Staging",
+      "MitreReference": "Wizard Spider deploys Linux and ESXi ransomware (Conti and Ryuk Linux encryptors) and the Anchor_Linux backdoor; Linux execution of a technique documented for Wizard Spider.",
+      "atomic_validated": true,
+      "Command": "Invoke-AtomicTest T1074.001 -TestNumbers 2",
+      "platforms": [
+        "linux"
+      ]
+    },
+    {
+      "TestNumber": 68,
+      "Technique": "T1048.003",
+      "TechniqueName": "Exfiltration Over Alternative Protocol: Unencrypted Non-C2",
+      "MitreReference": "Wizard Spider deploys Linux and ESXi ransomware (Conti and Ryuk Linux encryptors) and the Anchor_Linux backdoor; Linux execution of a technique documented for Wizard Spider.",
+      "atomic_validated": true,
+      "Command": "Invoke-AtomicTest T1048.003 -TestNumbers 1,3,8",
+      "platforms": [
+        "linux"
+      ]
+    },
+    {
+      "TestNumber": 69,
+      "Technique": "T1567.002",
+      "TechniqueName": "Exfiltration Over Web Service: Cloud Storage",
+      "MitreReference": "Wizard Spider deploys Linux and ESXi ransomware (Conti and Ryuk Linux encryptors) and the Anchor_Linux backdoor; Linux execution of a technique documented for Wizard Spider.",
+      "atomic_validated": true,
+      "Command": "Invoke-AtomicTest T1567.002 -TestNumbers 2",
+      "platforms": [
+        "linux"
+      ]
+    },
+    {
+      "TestNumber": 70,
+      "Technique": "T1070.004",
+      "TechniqueName": "Indicator Removal: File Deletion",
+      "MitreReference": "Wizard Spider deploys Linux and ESXi ransomware (Conti and Ryuk Linux encryptors) and the Anchor_Linux backdoor; Linux execution of a technique documented for Wizard Spider.",
+      "atomic_validated": true,
+      "Command": "Invoke-AtomicTest T1070.004 -TestNumbers 1,2,3",
+      "platforms": [
+        "linux"
+      ],
+      "v19_tactic_short": "stealth",
+      "v19_tactic": "Stealth"
+    },
+    {
+      "TestNumber": 71,
+      "Technique": "T1105",
+      "TechniqueName": "Ingress Tool Transfer",
+      "MitreReference": "Wizard Spider deploys Linux and ESXi ransomware (Conti and Ryuk Linux encryptors) and the Anchor_Linux backdoor; Linux execution of a technique documented for Wizard Spider.",
+      "atomic_validated": true,
+      "Command": "Invoke-AtomicTest T1105 -TestNumbers 1,2,3",
+      "platforms": [
+        "linux"
+      ]
+    },
+    {
+      "TestNumber": 72,
+      "Technique": "T1036.004",
+      "TechniqueName": "Masquerading: Masquerade Task or Service",
+      "MitreReference": "Wizard Spider deploys Linux and ESXi ransomware (Conti and Ryuk Linux encryptors) and the Anchor_Linux backdoor; Linux execution of a technique documented for Wizard Spider.",
+      "atomic_validated": true,
+      "Command": "Invoke-AtomicTest T1036.004 -TestNumbers 3,4",
+      "platforms": [
+        "linux"
+      ],
+      "v19_tactic_short": "stealth",
+      "v19_tactic": "Stealth"
+    },
+    {
+      "TestNumber": 73,
+      "Technique": "T1135",
+      "TechniqueName": "Network Share Discovery",
+      "MitreReference": "Wizard Spider deploys Linux and ESXi ransomware (Conti and Ryuk Linux encryptors) and the Anchor_Linux backdoor; Linux execution of a technique documented for Wizard Spider.",
+      "atomic_validated": true,
+      "Command": "Invoke-AtomicTest T1135 -TestNumbers 2,3",
+      "platforms": [
+        "linux"
+      ]
+    },
+    {
+      "TestNumber": 74,
+      "Technique": "T1027.010",
+      "TechniqueName": "Obfuscated Files or Information: Command Obfuscation",
+      "MitreReference": "Wizard Spider deploys Linux and ESXi ransomware (Conti and Ryuk Linux encryptors) and the Anchor_Linux backdoor; Linux execution of a technique documented for Wizard Spider.",
+      "atomic_validated": true,
+      "Command": "Invoke-AtomicTest T1027.010 -TestNumbers 1",
+      "platforms": [
+        "linux"
+      ],
+      "v19_tactic_short": "stealth",
+      "v19_tactic": "Stealth"
+    },
+    {
+      "TestNumber": 75,
+      "Technique": "T1018",
+      "TechniqueName": "Remote System Discovery",
+      "MitreReference": "Wizard Spider deploys Linux and ESXi ransomware (Conti and Ryuk Linux encryptors) and the Anchor_Linux backdoor; Linux execution of a technique documented for Wizard Spider.",
+      "atomic_validated": true,
+      "Command": "Invoke-AtomicTest T1018 -TestNumbers 6,7,12",
+      "platforms": [
+        "linux"
+      ]
+    },
+    {
+      "TestNumber": 76,
+      "Technique": "T1489",
+      "TechniqueName": "Service Stop",
+      "MitreReference": "Wizard Spider deploys Linux and ESXi ransomware (Conti and Ryuk Linux encryptors) and the Anchor_Linux backdoor; Linux execution of a technique documented for Wizard Spider.",
+      "atomic_validated": true,
+      "Command": "Invoke-AtomicTest T1489 -TestNumbers 4,5,6",
+      "platforms": [
+        "linux"
+      ]
+    },
+    {
+      "TestNumber": 77,
+      "Technique": "T1518.001",
+      "TechniqueName": "Software Discovery: Security Software Discovery",
+      "MitreReference": "Wizard Spider deploys Linux and ESXi ransomware (Conti and Ryuk Linux encryptors) and the Anchor_Linux backdoor; Linux execution of a technique documented for Wizard Spider.",
+      "atomic_validated": true,
+      "Command": "Invoke-AtomicTest T1518.001 -TestNumbers 4,5",
+      "platforms": [
+        "linux"
+      ]
+    },
+    {
+      "TestNumber": 78,
+      "Technique": "T1082",
+      "TechniqueName": "System Information Discovery",
+      "MitreReference": "Wizard Spider deploys Linux and ESXi ransomware (Conti and Ryuk Linux encryptors) and the Anchor_Linux backdoor; Linux execution of a technique documented for Wizard Spider.",
+      "atomic_validated": true,
+      "Command": "Invoke-AtomicTest T1082 -TestNumbers 3,4,5",
+      "platforms": [
+        "linux"
+      ]
+    },
+    {
+      "TestNumber": 79,
+      "Technique": "T1016",
+      "TechniqueName": "System Network Configuration Discovery",
+      "MitreReference": "Wizard Spider deploys Linux and ESXi ransomware (Conti and Ryuk Linux encryptors) and the Anchor_Linux backdoor; Linux execution of a technique documented for Wizard Spider.",
+      "atomic_validated": true,
+      "Command": "Invoke-AtomicTest T1016 -TestNumbers 3",
+      "platforms": [
+        "linux"
+      ]
+    },
+    {
+      "TestNumber": 80,
+      "Technique": "T1033",
+      "TechniqueName": "System Owner/User Discovery",
+      "MitreReference": "Wizard Spider deploys Linux and ESXi ransomware (Conti and Ryuk Linux encryptors) and the Anchor_Linux backdoor; Linux execution of a technique documented for Wizard Spider.",
+      "atomic_validated": true,
+      "Command": "Invoke-AtomicTest T1033 -TestNumbers 2",
+      "platforms": [
+        "linux"
+      ]
+    },
+    {
+      "TestNumber": 81,
+      "Technique": "T1569.002",
+      "TechniqueName": "System Services: Service Execution",
+      "MitreReference": "Wizard Spider deploys Linux and ESXi ransomware (Conti and Ryuk Linux encryptors) and the Anchor_Linux backdoor; Linux execution of a technique documented for Wizard Spider.",
+      "atomic_validated": true,
+      "Command": "Invoke-AtomicTest T1569.002 -TestNumbers 3",
+      "platforms": [
+        "linux"
+      ]
+    },
+    {
+      "TestNumber": 82,
+      "Technique": "T1685",
+      "TechniqueName": "Disable or Modify Tools",
+      "MitreReference": "Wizard Spider deploys Linux and ESXi ransomware (Conti and Ryuk Linux encryptors) and the Anchor_Linux backdoor; Linux execution of a technique documented for Wizard Spider.",
+      "atomic_validated": true,
+      "Command": "Invoke-AtomicTest T1685 -TestNumbers 2,3,4",
+      "platforms": [
+        "linux"
+      ],
+      "v19_tactic_short": "defense-impairment",
+      "v19_tactic": "Defense Impairment"
     }
   ],
   "coverage_stats": {
@@ -555,5 +985,10 @@
     "v19_attributed_without_atomic_coverage": [],
     "aliases_refreshed": true,
     "source": "https://attack.mitre.org/groups/G0102/"
+  },
+  "linux_attribution": "Wizard Spider deploys Linux and ESXi ransomware (Conti and Ryuk Linux encryptors) and the Anchor_Linux backdoor; Linux execution of a technique documented for Wizard Spider.",
+  "platform_coverage": {
+    "windows_tests": 60,
+    "linux_tests": 22
   }
 }

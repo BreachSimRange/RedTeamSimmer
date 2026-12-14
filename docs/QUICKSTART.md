@@ -26,21 +26,27 @@ Navigate to `http://localhost:5000` and login with default credentials:
 
 > **Change the default password immediately after first login!**
 
-### 3. Deploy Agent (Windows Only)
+### 3. Deploy an Agent
 
-Copy the compiled `agent.exe` to your Windows target system and run:
+Deploy the agent that matches your target's OS. Both register with the server and show up together in the web UI.
+
+**Windows (Go agent)** - copy the compiled `agent.exe` to your Windows target and run:
 
 ```powershell
 # Run as Administrator for full capability
 .\agent.exe
 ```
 
-The agent will:
-1. Register with the server
-2. Download required PowerShell modules
-3. Begin polling for tasks
+**Linux / macOS (Python agent)** - no PowerShell needed, only Python 3.7+ and PyYAML:
 
-Verify the agent appears in the **Agents** section of the web UI.
+```bash
+cd agent/linux
+pip install -r requirements.txt
+python3 rts_agent.py --server http://YOUR_SERVER_IP:5000 --token ChangeThisAdminToken!
+# run with sudo for tests that require elevation
+```
+
+The agent will register with the server, pull what it needs for each test, and begin polling for tasks. Verify it appears in the **Agents** section of the web UI, then set **Target Platform** on the Execute Technique page to match its OS.
 
 ### 4. Execute Tests
 

@@ -6,10 +6,10 @@
 
 - **Git**
 - **Atomic Red Team library** - cloned from [redcanaryco/atomic-red-team](https://github.com/redcanaryco/atomic-red-team) during setup (see [Download the Atomic Red Team library](#download-the-atomic-red-team-library) below). The server cannot list any techniques until this is in place.
-- **Windows target systems** (for agent deployment)
+- **Target systems** for agent deployment - Windows (Go agent) and/or Linux / macOS (Python agent)
 - **Docker + Docker Compose** (for Docker setup)
-- **Python 3.9+** (for direct setup)
-- **Go 1.20+** (for building agents - see [installation steps below](#installing-go-for-building-agents))
+- **Python 3.9+** (for direct setup; the Linux/macOS agent needs Python 3.7+ and PyYAML)
+- **Go 1.20+** (only for building the Windows agent - see [installation steps below](#installing-go-for-building-agents))
 
 ---
 
@@ -184,9 +184,18 @@ go version
 
 > **Distro package managers:** `apt install golang-go` and `dnf install golang` work but often ship outdated versions. Prefer the official tarball or installer for current toolchain features.
 
-### Agent Setup (Windows Only)
+### Agent Setup
 
-> **Important:** Currently only Windows agents are fully functional. Linux and macOS agent support is under development.
+RedTeamSimmer ships **two agents**. Deploy the one that matches each target's OS - both register with the server and appear together in the web UI.
+
+| Target OS | Agent | Location | Engine |
+|-----------|-------|----------|--------|
+| Windows | Go binary | `agent/` | Invoke-AtomicRedTeam via PowerShell |
+| Linux / macOS | Python | `agent/linux/` | parses atomic YAML, runs `sh`/`bash` with `subprocess` (no PowerShell) |
+
+On the technique execution page, set **Target Platform** (Windows / Linux / macOS) to match the agent you intend to run against.
+
+#### Windows Agent (Go)
 
 ```bash
 # Navigate to agent directory
@@ -213,6 +222,21 @@ const (
     FiledropPoll           = 5 * time.Second              // How often to check for files
 )
 ```
+
+#### Linux / macOS Agent (Python)
+
+The Linux/macOS agent needs only Python 3.7+ and PyYAML - no Go toolchain and no PowerShell.
+
+```bash
+cd agent/linux
+python3 -m venv venv && source venv/bin/activate
+pip install -r requirements.txt
+
+# Run it (token must match the server's ATOMICC2_ADMIN_TOKEN)
+python3 rts_agent.py --server http://YOUR_SERVER_IP:5000 --token ChangeThisAdminToken!
+```
+
+Settings (including a stable `agent_id`) persist to `agent_config.json`. You can also configure it via a config file (`cp agent_config.example.json agent_config.json`) or the `RTS_SERVER` / `RTS_TOKEN` environment variables. Run as **root** (or with `sudo`) for tests whose `elevation_required` is true. Optionally build a standalone binary with PyInstaller. Full details: [`agent/linux/README.md`](../agent/linux/README.md).
 
 ### Downloading Detection Rules
 

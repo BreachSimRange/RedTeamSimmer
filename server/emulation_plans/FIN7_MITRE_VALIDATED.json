@@ -33,7 +33,10 @@
       "TechniqueName": "Account Discovery: Domain Account",
       "MitreReference": "FIN7 used net group \"Domain Admins\" /domain and csvde.exe for AD enumeration",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1087.002 -TestNumbers 1"
+      "Command": "Invoke-AtomicTest T1087.002 -TestNumbers 1",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 2,
@@ -41,7 +44,10 @@
       "TechniqueName": "Application Layer Protocol: DNS",
       "MitreReference": "FIN7 performed C2 using DNS via A, OPT, and TXT records",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1071.004 -TestNumbers 1"
+      "Command": "Invoke-AtomicTest T1071.004 -TestNumbers 1",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 3,
@@ -49,7 +55,10 @@
       "TechniqueName": "Boot or Logon Autostart Execution: Registry Run Keys",
       "MitreReference": "FIN7 malware created Registry Run and RunOnce keys and added items to Startup folder",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1547.001 -TestNumbers 1,2,3"
+      "Command": "Invoke-AtomicTest T1547.001 -TestNumbers 1,2,3",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 4,
@@ -57,7 +66,10 @@
       "TechniqueName": "Command and Scripting Interpreter: PowerShell",
       "MitreReference": "FIN7 used PowerShell to launch shellcode (POWERTRASH obfuscated invoker)",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1059.001 -TestNumbers 1,2,3"
+      "Command": "Invoke-AtomicTest T1059.001 -TestNumbers 1,2,3",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 5,
@@ -65,7 +77,10 @@
       "TechniqueName": "Command and Scripting Interpreter: Windows Command Shell",
       "MitreReference": "FIN7 used cmd.exe to launch commands, including via BadUSB sending Windows+R keys",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1059.003 -TestNumbers 1,2"
+      "Command": "Invoke-AtomicTest T1059.003 -TestNumbers 1,2",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 6,
@@ -73,7 +88,10 @@
       "TechniqueName": "Command and Scripting Interpreter: Visual Basic",
       "MitreReference": "FIN7 used VBS scripts for various tasks on victim machines",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1059.005 -TestNumbers 1"
+      "Command": "Invoke-AtomicTest T1059.005 -TestNumbers 1",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 7,
@@ -81,7 +99,10 @@
       "TechniqueName": "Command and Scripting Interpreter: JavaScript",
       "MitreReference": "FIN7 used JavaScript scripts via Astra Panel and SQLRat",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1059.007 -TestNumbers 1"
+      "Command": "Invoke-AtomicTest T1059.007 -TestNumbers 1",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 8,
@@ -89,7 +110,10 @@
       "TechniqueName": "Create or Modify System Process: Windows Service",
       "MitreReference": "FIN7 created new Windows services for persistence in startup directories",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1543.003 -TestNumbers 1,2"
+      "Command": "Invoke-AtomicTest T1543.003 -TestNumbers 1,2",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 9,
@@ -97,7 +121,10 @@
       "TechniqueName": "Data Encrypted for Impact",
       "MitreReference": "FIN7 encrypted virtual disk volumes on ESXi servers using Darkside ransomware",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1486 -TestNumbers 1"
+      "Command": "Invoke-AtomicTest T1486 -TestNumbers 1",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 10,
@@ -105,7 +132,10 @@
       "TechniqueName": "Data from Local System",
       "MitreReference": "FIN7 collected files and sensitive information from compromised networks",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1005 -TestNumbers 1,2"
+      "Command": "Invoke-AtomicTest T1005 -TestNumbers 1,2",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 11,
@@ -115,7 +145,10 @@
       "atomic_validated": true,
       "Command": "Invoke-AtomicTest T1140 -TestNumbers 1,2",
       "v19_tactic_short": "stealth",
-      "v19_tactic": "Stealth"
+      "v19_tactic": "Stealth",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 12,
@@ -123,7 +156,10 @@
       "TechniqueName": "Event Triggered Execution: Application Shimming",
       "MitreReference": "FIN7 used application shim databases for persistence",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1546.011 -TestNumbers 1"
+      "Command": "Invoke-AtomicTest T1546.011 -TestNumbers 1",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 13,
@@ -131,7 +167,10 @@
       "TechniqueName": "Exfiltration Over Web Service: Cloud Storage",
       "MitreReference": "FIN7 exfiltrated stolen data to MEGA file sharing site",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1567.002 -TestNumbers 1"
+      "Command": "Invoke-AtomicTest T1567.002 -TestNumbers 1",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 14,
@@ -139,7 +178,10 @@
       "TechniqueName": "Exploit Public-Facing Application",
       "MitreReference": "FIN7 exploited CVE-2021-31207 in Microsoft Exchange",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1190 -TestNumbers 1"
+      "Command": "Invoke-AtomicTest T1190 -TestNumbers 1",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 15,
@@ -147,7 +189,10 @@
       "TechniqueName": "Exploitation of Remote Services",
       "MitreReference": "FIN7 exploited ZeroLogon (CVE-2020-1472) against domain controllers",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1210 -TestNumbers 1"
+      "Command": "Invoke-AtomicTest T1210 -TestNumbers 1",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 16,
@@ -157,7 +202,10 @@
       "atomic_validated": true,
       "Command": "Invoke-AtomicTest T1564.001 -TestNumbers 1,2",
       "v19_tactic_short": "stealth",
-      "v19_tactic": "Stealth"
+      "v19_tactic": "Stealth",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 17,
@@ -167,7 +215,10 @@
       "atomic_validated": true,
       "Command": "Invoke-AtomicTest T1564.003 -TestNumbers 1",
       "v19_tactic_short": "stealth",
-      "v19_tactic": "Stealth"
+      "v19_tactic": "Stealth",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 18,
@@ -175,7 +226,10 @@
       "TechniqueName": "Impair Defenses: Disable or Modify System Firewall",
       "MitreReference": "FIN7 added firewall rules for TCP 59999 inbound and sshd.exe on TCP 9898",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1562.004 -TestNumbers 1,2"
+      "Command": "Invoke-AtomicTest T1562.004 -TestNumbers 1,2",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 19,
@@ -183,7 +237,10 @@
       "TechniqueName": "Ingress Tool Transfer",
       "MitreReference": "FIN7 downloaded additional malware using PowerShell shellcode retrieving payloads",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1105 -TestNumbers 1,2"
+      "Command": "Invoke-AtomicTest T1105 -TestNumbers 1,2",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 20,
@@ -191,7 +248,10 @@
       "TechniqueName": "Inter-Process Communication: Dynamic Data Exchange",
       "MitreReference": "FIN7 spear phishing included malicious Word documents with DDE execution",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1559.002 -TestNumbers 1"
+      "Command": "Invoke-AtomicTest T1559.002 -TestNumbers 1",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 21,
@@ -201,7 +261,10 @@
       "atomic_validated": true,
       "Command": "Invoke-AtomicTest T1036.004 -TestNumbers 1",
       "v19_tactic_short": "stealth",
-      "v19_tactic": "Stealth"
+      "v19_tactic": "Stealth",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 22,
@@ -211,7 +274,10 @@
       "atomic_validated": true,
       "Command": "Invoke-AtomicTest T1036.005 -TestNumbers 1,2",
       "v19_tactic_short": "stealth",
-      "v19_tactic": "Stealth"
+      "v19_tactic": "Stealth",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 23,
@@ -219,7 +285,10 @@
       "TechniqueName": "Non-Standard Port",
       "MitreReference": "FIN7 used port-protocol mismatches on ports 53, 80, 443, 8080, 59999, 9898",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1571 -TestNumbers 1"
+      "Command": "Invoke-AtomicTest T1571 -TestNumbers 1",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 24,
@@ -229,7 +298,10 @@
       "atomic_validated": true,
       "Command": "Invoke-AtomicTest T1027.010 -TestNumbers 1,2",
       "v19_tactic_short": "stealth",
-      "v19_tactic": "Stealth"
+      "v19_tactic": "Stealth",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 25,
@@ -237,7 +309,10 @@
       "TechniqueName": "Obtain Capabilities: Tool",
       "MitreReference": "FIN7 used Cobalt Strike, PowerSploit, and Atera remote management tool",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1588.002 -TestNumbers 1"
+      "Command": "Invoke-AtomicTest T1588.002 -TestNumbers 1",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 26,
@@ -245,7 +320,10 @@
       "TechniqueName": "Permission Groups Discovery: Domain Groups",
       "MitreReference": "FIN7 used net group \"domain admins\" /domain for enumeration",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1069.002 -TestNumbers 1,2"
+      "Command": "Invoke-AtomicTest T1069.002 -TestNumbers 1,2",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 27,
@@ -253,7 +331,10 @@
       "TechniqueName": "Phishing: Spearphishing Attachment",
       "MitreReference": "FIN7 sent spearphishing with malicious Microsoft Documents or RTF files",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1566.001 -TestNumbers 1"
+      "Command": "Invoke-AtomicTest T1566.001 -TestNumbers 1",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 28,
@@ -261,7 +342,10 @@
       "TechniqueName": "Phishing: Spearphishing Link",
       "MitreReference": "FIN7 sent spearphishing with typosquatted link to ip-sccanner[.]com",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1566.002 -TestNumbers 1"
+      "Command": "Invoke-AtomicTest T1566.002 -TestNumbers 1",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 29,
@@ -269,7 +353,10 @@
       "TechniqueName": "Process Discovery",
       "MitreReference": "FIN7 executed tasklist /v via 3CF9.ps1 and WsTaskLoad.exe",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1057 -TestNumbers 1,2"
+      "Command": "Invoke-AtomicTest T1057 -TestNumbers 1,2",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 30,
@@ -277,7 +364,10 @@
       "TechniqueName": "Protocol Tunneling",
       "MitreReference": "FIN7 tunneled C2 traffic via OpenSSH",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1572 -TestNumbers 1"
+      "Command": "Invoke-AtomicTest T1572 -TestNumbers 1",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 31,
@@ -287,7 +377,10 @@
       "atomic_validated": true,
       "Command": "Invoke-AtomicTest T1620 -TestNumbers 1",
       "v19_tactic_short": "stealth",
-      "v19_tactic": "Stealth"
+      "v19_tactic": "Stealth",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 32,
@@ -295,7 +388,10 @@
       "TechniqueName": "Remote Access Tools",
       "MitreReference": "FIN7 used Atera remote management tool to download malware",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1219 -TestNumbers 1"
+      "Command": "Invoke-AtomicTest T1219 -TestNumbers 1",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 33,
@@ -303,7 +399,10 @@
       "TechniqueName": "Remote Services: Remote Desktop Protocol",
       "MitreReference": "FIN7 used RDP for lateral movement in victim environments",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1021.001 -TestNumbers 1"
+      "Command": "Invoke-AtomicTest T1021.001 -TestNumbers 1",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 34,
@@ -311,7 +410,10 @@
       "TechniqueName": "Remote Services: SSH",
       "MitreReference": "FIN7 used SSH for lateral movement through victim environments",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1021.004 -TestNumbers 1"
+      "Command": "Invoke-AtomicTest T1021.004 -TestNumbers 1",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 35,
@@ -319,7 +421,10 @@
       "TechniqueName": "Remote Services: VNC",
       "MitreReference": "FIN7 used TightVNC to control compromised hosts",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1021.005 -TestNumbers 1"
+      "Command": "Invoke-AtomicTest T1021.005 -TestNumbers 1",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 36,
@@ -327,7 +432,10 @@
       "TechniqueName": "Replication Through Removable Media",
       "MitreReference": "FIN7 mailed USB drives containing malware including ransomware backdoors",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1091 -TestNumbers 1"
+      "Command": "Invoke-AtomicTest T1091 -TestNumbers 1",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 37,
@@ -335,7 +443,10 @@
       "TechniqueName": "Scheduled Task/Job: Scheduled Task",
       "MitreReference": "FIN7 malware created scheduled tasks, including OpenSSH persistence",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1053.005 -TestNumbers 1,2,3"
+      "Command": "Invoke-AtomicTest T1053.005 -TestNumbers 1,2,3",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 38,
@@ -343,7 +454,10 @@
       "TechniqueName": "Screen Capture",
       "MitreReference": "FIN7 captured screenshots and desktop video recordings",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1113 -TestNumbers 1,2"
+      "Command": "Invoke-AtomicTest T1113 -TestNumbers 1,2",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 39,
@@ -351,7 +465,10 @@
       "TechniqueName": "Steal or Forge Kerberos Tickets: Kerberoasting",
       "MitreReference": "FIN7 used Invoke-Kerberoast for credential access and lateral movement",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1558.003 -TestNumbers 1,2"
+      "Command": "Invoke-AtomicTest T1558.003 -TestNumbers 1,2",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 40,
@@ -361,7 +478,10 @@
       "atomic_validated": true,
       "Command": "Invoke-AtomicTest T1553.002 -TestNumbers 1",
       "v19_tactic_short": "defense-impairment",
-      "v19_tactic": "Defense Impairment"
+      "v19_tactic": "Defense Impairment",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 41,
@@ -371,7 +491,10 @@
       "atomic_validated": true,
       "Command": "Invoke-AtomicTest T1218.005 -TestNumbers 1,2",
       "v19_tactic_short": "stealth",
-      "v19_tactic": "Stealth"
+      "v19_tactic": "Stealth",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 42,
@@ -381,7 +504,10 @@
       "atomic_validated": true,
       "Command": "Invoke-AtomicTest T1218.011 -TestNumbers 1,2",
       "v19_tactic_short": "stealth",
-      "v19_tactic": "Stealth"
+      "v19_tactic": "Stealth",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 43,
@@ -389,7 +515,10 @@
       "TechniqueName": "System Information Discovery",
       "MitreReference": "FIN7 used csvde.exe and WsTaskLoad to gather OS and hostname info",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1082 -TestNumbers 1,2,3"
+      "Command": "Invoke-AtomicTest T1082 -TestNumbers 1,2,3",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 44,
@@ -397,7 +526,10 @@
       "TechniqueName": "System Owner/User Discovery",
       "MitreReference": "FIN7 used cmd.exe /C quser to collect user session information",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1033 -TestNumbers 1,2"
+      "Command": "Invoke-AtomicTest T1033 -TestNumbers 1,2",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 45,
@@ -405,7 +537,10 @@
       "TechniqueName": "System Services: Service Execution",
       "MitreReference": "FIN7 started SSH service by executing sc start sshd",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1569.002 -TestNumbers 1,2"
+      "Command": "Invoke-AtomicTest T1569.002 -TestNumbers 1,2",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 46,
@@ -413,7 +548,10 @@
       "TechniqueName": "System Time Discovery",
       "MitreReference": "FIN7 used 3CF9.ps1 to execute net time",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1124 -TestNumbers 1"
+      "Command": "Invoke-AtomicTest T1124 -TestNumbers 1",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 47,
@@ -421,7 +559,10 @@
       "TechniqueName": "User Execution: Malicious Link",
       "MitreReference": "FIN7 used malicious links to lure victims into downloading malware",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1204.001 -TestNumbers 1"
+      "Command": "Invoke-AtomicTest T1204.001 -TestNumbers 1",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 48,
@@ -429,7 +570,10 @@
       "TechniqueName": "User Execution: Malicious File",
       "MitreReference": "FIN7 lured victims to double-click images with hidden LNK files",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1204.002 -TestNumbers 1,2"
+      "Command": "Invoke-AtomicTest T1204.002 -TestNumbers 1,2",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 49,
@@ -439,7 +583,10 @@
       "atomic_validated": true,
       "Command": "Invoke-AtomicTest T1078 -TestNumbers 1",
       "v19_tactic_short": "stealth",
-      "v19_tactic": "Stealth"
+      "v19_tactic": "Stealth",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 50,
@@ -449,7 +596,10 @@
       "atomic_validated": true,
       "Command": "Invoke-AtomicTest T1078.003 -TestNumbers 1",
       "v19_tactic_short": "stealth",
-      "v19_tactic": "Stealth"
+      "v19_tactic": "Stealth",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 51,
@@ -457,7 +607,10 @@
       "TechniqueName": "Video Capture",
       "MitreReference": "FIN7 created custom video recording capability to monitor operations",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1125 -TestNumbers 1"
+      "Command": "Invoke-AtomicTest T1125 -TestNumbers 1",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 52,
@@ -467,7 +620,10 @@
       "atomic_validated": true,
       "Command": "Invoke-AtomicTest T1497.002 -TestNumbers 1",
       "v19_tactic_short": "stealth",
-      "v19_tactic": "Stealth"
+      "v19_tactic": "Stealth",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 53,
@@ -475,7 +631,10 @@
       "TechniqueName": "Web Service: Bidirectional Communication",
       "MitreReference": "FIN7 used Google Docs, Google Scripts, and Pastebin for C2",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1102.002 -TestNumbers 1"
+      "Command": "Invoke-AtomicTest T1102.002 -TestNumbers 1",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 54,
@@ -483,7 +642,10 @@
       "TechniqueName": "Windows Management Instrumentation",
       "MitreReference": "FIN7 used WMI to install malware on targeted systems",
       "atomic_validated": true,
-      "Command": "Invoke-AtomicTest T1047 -TestNumbers 1,2,3"
+      "Command": "Invoke-AtomicTest T1047 -TestNumbers 1,2,3",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 55,
@@ -495,7 +657,10 @@
       "v19_new": true,
       "v19_tactic_short": "defense-impairment",
       "v19_tactic": "Defense Impairment",
-      "attribution_source": "MITRE ATT&CK v19.1 (April 2026)"
+      "attribution_source": "MITRE ATT&CK v19.1 (April 2026)",
+      "platforms": [
+        "windows"
+      ]
     },
     {
       "TestNumber": 56,
@@ -507,7 +672,10 @@
       "v19_new": true,
       "v19_tactic_short": "defense-impairment",
       "v19_tactic": "Defense Impairment",
-      "attribution_source": "MITRE ATT&CK v19.1 (April 2026)"
+      "attribution_source": "MITRE ATT&CK v19.1 (April 2026)",
+      "platforms": [
+        "windows"
+      ]
     }
   ],
   "coverage_stats": {
@@ -532,5 +700,9 @@
     "v19_attributed_without_atomic_coverage": [],
     "aliases_refreshed": true,
     "source": "https://attack.mitre.org/groups/G0046/"
+  },
+  "platform_coverage": {
+    "windows_tests": 56,
+    "linux_tests": 0
   }
 }
